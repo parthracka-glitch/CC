@@ -3,28 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Dashboard | The Car Castle – Goa</title>
+  <title>Owner Admin Panel | The Car Castle – Goa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="css/admin.css?v=2" />
 </head>
 <body>
   <div class="adm-shell">
     <!-- ===================================================================
-         SIDEBAR NAVIGATION (Exactly 4 Main Sections + Goa Card + Logout)
+         SIDEBAR: Dashboard, Manage Cars, WhatsApp Enquiries, Settings, Logout
          =================================================================== -->
-    <aside class="adm-sidebar" id="adm-sidebar" aria-label="Admin Navigation">
+    <aside class="adm-sidebar" id="adm-sidebar" aria-label="Owner Navigation">
       <div>
         <div class="adm-logo">
-          <svg viewBox="0 0 120 26" width="84" height="18" fill="none" aria-hidden="true">
-            <path d="M8 21C24 9 48 4 74 7C92 9 106 14 114 20" stroke="#C7F51B" stroke-width="2.6" stroke-linecap="round" />
-          </svg>
-          <span class="adm-logo__the">THE</span>
-          <span class="adm-logo__name">CAR CASTLE</span>
+          <img src="/assets/images/logo.png" alt="The Car Castle Goa" />
         </div>
 
         <nav class="adm-nav">
@@ -42,15 +38,14 @@
               <circle cx="7" cy="18" r="1.5" />
               <circle cx="17" cy="18" r="1.5" />
             </svg>
-            <span>Our Cars</span>
+            <span>Manage Cars</span>
           </button>
 
           <button type="button" class="adm-nav__item" data-view="enquiries">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="4" width="18" height="17" rx="2" />
-              <path d="M16 2v4M8 2v4M3 10h18" />
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
             </svg>
-            <span>Enquiries</span>
+            <span>WhatsApp Enquiries</span>
             <span class="adm-nav__badge" id="sidebar-new-badge" hidden>0</span>
           </button>
 
@@ -65,12 +60,12 @@
       </div>
 
       <div>
-        <div class="adm-sidebar-card" aria-hidden="true">
-          <img src="/assets/images/hero/hero-thar-sunset.webp" alt="" />
-          <div class="adm-sidebar-card__overlay">
-            <span class="adm-sidebar-card__text">Goa Awaits...</span>
-          </div>
-        </div>
+        <svg class="adm-sidebar-palm" viewBox="0 0 200 130" fill="none" aria-hidden="true">
+          <path d="M26 128 C38 86, 52 54, 72 28" stroke="#168BCB" stroke-width="6" stroke-linecap="round" />
+          <path d="M72 28 C52 14, 28 14, 10 24 C32 22, 52 24, 72 28Z" fill="#168BCB" />
+          <path d="M72 28 C94 12, 120 14, 140 28 C116 24, 94 24, 72 28Z" fill="#168BCB" />
+          <path d="M0 116 Q100 100 200 120 L200 130 L0 130 Z" fill="#168BCB" fill-opacity="0.28" />
+        </svg>
 
         <button type="button" class="adm-logout-btn" id="adm-logout-btn">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
@@ -82,7 +77,7 @@
     </aside>
 
     <!-- ===================================================================
-         MAIN CONTENT SHELL
+         MAIN CONTENT
          =================================================================== -->
     <div class="adm-main">
       <header class="adm-topbar">
@@ -92,34 +87,22 @@
               <path d="M3 6h18M3 12h18M3 18h18" />
             </svg>
           </button>
-          <a href="/" target="_blank" rel="noopener" class="adm-btn adm-btn--outline adm-btn--sm">
-            View Public Website &rarr;
-          </a>
         </div>
 
         <div class="adm-topbar__right">
-          <button type="button" class="adm-notif-btn" id="adm-notif-btn" aria-label="Notifications">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" />
-            </svg>
-            <span class="adm-notif-count" id="adm-notif-count" hidden>0</span>
-          </button>
+          <a href="/" target="_blank" rel="noopener" class="adm-live-link">
+            <span class="adm-live-dot" aria-hidden="true"></span>
+            <span>Live Website</span>
+            <span aria-hidden="true">&#8599;</span>
+          </a>
 
-          <button type="button" class="adm-profile-btn" id="adm-profile-btn">
-            <span class="adm-avatar" id="adm-avatar-initial">A</span>
-            <span id="adm-profile-name">Admin</span>
-            <span aria-hidden="true">&#9662;</span>
-          </button>
-
-          <div class="adm-dropdown" id="adm-notif-dropdown" hidden>
-            <strong style="font-size:0.85rem;display:block;margin-bottom:0.5rem;">New Enquiries</strong>
-            <div id="adm-notif-list" style="font-size:0.8rem;color:#7C8998;"></div>
-          </div>
+          <button type="button" class="adm-avatar" id="adm-profile-btn" aria-label="Owner menu">O</button>
 
           <div class="adm-dropdown" id="adm-profile-dropdown" hidden>
-            <p style="font-size:0.82rem;color:#7C8998;margin-bottom:0.65rem;" id="adm-profile-email"></p>
+            <p style="font-size:0.8rem;font-weight:700;color:#0B3154;" id="adm-profile-name">Owner</p>
+            <p style="font-size:0.78rem;color:#64748B;margin-bottom:0.65rem;" id="adm-profile-email"></p>
             <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" style="width:100%;margin-bottom:0.4rem;" data-jump-view="settings">
-              Account Settings
+              Settings
             </button>
             <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" style="width:100%;" id="adm-dropdown-logout">
               Logout
@@ -129,101 +112,105 @@
       </header>
 
       <main class="adm-content">
+        <div id="adm-global-status" style="font-size:0.86rem;font-weight:600;margin-bottom:0.75rem;"></div>
+
         <!-- ===============================================================
-             VIEW 1: DASHBOARD OVERVIEW
+             VIEW 1: DASHBOARD
              =============================================================== -->
         <section id="view-dashboard">
           <div class="adm-page-head">
             <div>
-              <h1>Welcome Back, <span id="welcome-admin-name">Admin</span>!</h1>
-              <p>Here's a quick overview of your website enquiries.</p>
+              <p style="font-size:0.86rem;color:#64748B;">Welcome back,</p>
+              <h1>Owner!</h1>
             </div>
-            <div class="adm-date-pill" id="adm-current-date"></div>
+            <div class="adm-live-link" id="adm-current-date"></div>
           </div>
 
-          <div class="adm-summary-grid">
-            <div class="adm-stat-card" data-jump-view="enquiries">
-              <span class="adm-stat-icon adm-stat-icon--lime">
-                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="5" width="18" height="14" rx="2" />
-                  <path d="M3 7l9 6 9-6" />
-                </svg>
-              </span>
-              <div>
-                <p class="adm-stat-label">Total Enquiries</p>
-                <p class="adm-stat-value" id="stat-total-enquiries">0</p>
-                <p class="adm-stat-sub">Live records from website</p>
+          <!-- 3 Summary Cards: Total Cars, Active Cars, Total Enquiries -->
+          <div class="adm-summary-grid-3">
+            <div class="adm-stat-card" data-jump-view="cars">
+              <div class="adm-stat-left">
+                <span class="adm-stat-icon adm-stat-icon--blue">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13" />
+                    <rect x="3" y="13" width="18" height="5" rx="2" />
+                    <circle cx="7" cy="18" r="1.5" />
+                    <circle cx="17" cy="18" r="1.5" />
+                  </svg>
+                </span>
+                <div>
+                  <p class="adm-stat-value" id="stat-total-cars">0</p>
+                  <p class="adm-stat-label">Total Cars</p>
+                </div>
               </div>
+              <span aria-hidden="true">&rarr;</span>
+            </div>
+
+            <div class="adm-stat-card" data-jump-view="cars">
+              <div class="adm-stat-left">
+                <span class="adm-stat-icon adm-stat-icon--green">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3Z" />
+                    <path d="M9 12l2 2 4-4" />
+                  </svg>
+                </span>
+                <div>
+                  <p class="adm-stat-value" id="stat-active-cars">0</p>
+                  <p class="adm-stat-label">Active Cars</p>
+                </div>
+              </div>
+              <span aria-hidden="true">&rarr;</span>
             </div>
 
             <div class="adm-stat-card" data-jump-view="enquiries">
-              <span class="adm-stat-icon adm-stat-icon--blue">
-                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="4" width="18" height="17" rx="2" />
-                  <path d="M16 2v4M8 2v4M3 10h18" />
-                </svg>
-              </span>
-              <div>
-                <p class="adm-stat-label">This Month</p>
-                <p class="adm-stat-value" id="stat-month-enquiries">0</p>
-                <p class="adm-stat-sub">Current calendar month</p>
+              <div class="adm-stat-left">
+                <span class="adm-stat-icon adm-stat-icon--indigo">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+                  </svg>
+                </span>
+                <div>
+                  <p class="adm-stat-value" id="stat-total-enquiries">0</p>
+                  <p class="adm-stat-label">Total Enquiries</p>
+                </div>
               </div>
-              <img src="/assets/images/cars/suv.webp" alt="" class="adm-stat-watermark" aria-hidden="true" />
+              <span aria-hidden="true">&rarr;</span>
             </div>
           </div>
 
-          <div class="adm-panel">
-            <div class="adm-panel__head">
-              <h2 class="adm-panel__title">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-                <span>Recent Enquiries</span>
-              </h2>
-              <button type="button" class="adm-btn adm-btn--navy adm-btn--sm" data-jump-view="enquiries">
-                View All Enquiries &rarr;
-              </button>
+          <!-- 2-Column Split: Recently Added Cars + Recent Enquiries -->
+          <div class="adm-dash-split">
+            <div class="adm-panel">
+              <div class="adm-panel__head">
+                <h2 class="adm-panel__title">Recently Added Cars</h2>
+                <button type="button" class="adm-link-btn" data-jump-view="cars">View All Cars &rarr;</button>
+              </div>
+              <div class="adm-dash-cars-3" id="dash-recent-cars"></div>
             </div>
 
-            <div class="adm-table-wrap">
-              <table class="adm-table">
-                <thead>
-                  <tr>
-                    <th>Enquiry ID</th>
-                    <th>Customer Name</th>
-                    <th>Phone</th>
-                    <th>Email</th>
-                    <th>Preferred Car</th>
-                    <th>Pickup Date</th>
-                    <th>Drop-off Date</th>
-                    <th>Location</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody id="recent-enquiries-tbody"></tbody>
-              </table>
+            <div class="adm-panel">
+              <div class="adm-panel__head">
+                <h2 class="adm-panel__title">Recent Enquiries</h2>
+                <button type="button" class="adm-link-btn" data-jump-view="enquiries">View All &rarr;</button>
+              </div>
+              <div class="adm-recent-list" id="dash-recent-enquiries"></div>
             </div>
           </div>
         </section>
 
         <!-- ===============================================================
-             VIEW 2: OUR CARS – VEHICLE MANAGEMENT
+             VIEW 2: MANAGE CARS
              =============================================================== -->
         <section id="view-cars" hidden>
           <div class="adm-page-head">
             <div>
-              <h1>Our Cars</h1>
-              <p>Add, edit, upload photos, or toggle availability — changes update the public website automatically.</p>
+              <h1>Manage Cars</h1>
+              <p>Add, edit, upload images, update daily prices, or toggle availability — synced live to the website.</p>
             </div>
-            <button type="button" class="adm-btn adm-btn--lime" id="add-car-btn">
-              + Add New Car
-            </button>
+            <button type="button" class="adm-btn adm-btn--primary" id="add-car-btn">+ Add New Car</button>
           </div>
 
-          <div class="adm-panel" style="margin-bottom:1.25rem;padding:0.9rem 1.1rem;">
+          <div class="adm-panel" style="margin-bottom:1.15rem;padding:0.85rem 1rem;">
             <div class="adm-toolbar" style="margin-bottom:0;grid-template-columns:1.5fr 1fr 1fr 1fr;">
               <input type="search" id="car-search" class="adm-input" placeholder="Search car name, brand, or reg..." />
               <select id="car-filter-cat" class="adm-select">
@@ -235,8 +222,8 @@
               </select>
               <select id="car-filter-avail" class="adm-select">
                 <option value="all">All Availability</option>
-                <option value="available">Available Only</option>
-                <option value="unavailable">Unavailable Only</option>
+                <option value="available">Active Only</option>
+                <option value="unavailable">Inactive Only</option>
               </select>
               <select id="car-sort" class="adm-select">
                 <option value="default">Default Order</option>
@@ -252,30 +239,27 @@
         </section>
 
         <!-- ===============================================================
-             VIEW 3: ENQUIRIES MANAGEMENT
+             VIEW 3: WHATSAPP ENQUIRIES
              =============================================================== -->
         <section id="view-enquiries" hidden>
           <div class="adm-page-head">
             <div>
-              <h1>Enquiries</h1>
-              <p>Track, filter, contact on WhatsApp, and manage every booking enquiry from the website.</p>
+              <h1>WhatsApp Enquiries</h1>
+              <p>Contact customers on WhatsApp, mark as contacted or completed, or remove closed enquiries.</p>
             </div>
-            <button type="button" class="adm-btn adm-btn--outline" id="refresh-enquiries-btn">
-              &#8635; Refresh List
-            </button>
+            <button type="button" class="adm-btn adm-btn--outline" id="refresh-enquiries-btn">&#8635; Refresh</button>
           </div>
 
           <div class="adm-filter-tabs" id="enq-status-tabs">
-            <button type="button" class="adm-filter-tab is-active" data-status="All">All Enquiries (<span id="cnt-all">0</span>)</button>
+            <button type="button" class="adm-filter-tab is-active" data-status="All">All (<span id="cnt-all">0</span>)</button>
             <button type="button" class="adm-filter-tab" data-status="New">New (<span id="cnt-new">0</span>)</button>
             <button type="button" class="adm-filter-tab" data-status="Contacted">Contacted (<span id="cnt-contacted">0</span>)</button>
-            <button type="button" class="adm-filter-tab" data-status="Confirmed">Confirmed (<span id="cnt-confirmed">0</span>)</button>
-            <button type="button" class="adm-filter-tab" data-status="Closed">Closed (<span id="cnt-closed">0</span>)</button>
+            <button type="button" class="adm-filter-tab" data-status="Completed">Completed (<span id="cnt-completed">0</span>)</button>
           </div>
 
           <div class="adm-panel">
             <div class="adm-toolbar">
-              <input type="search" id="enq-search" class="adm-input" placeholder="Search name, phone, or ENQ ID..." />
+              <input type="search" id="enq-search" class="adm-input" placeholder="Search customer name or phone..." />
               <select id="enq-filter-vehicle" class="adm-select">
                 <option value="All">All Vehicles</option>
               </select>
@@ -283,10 +267,9 @@
                 <option value="All">All Statuses</option>
                 <option value="New">New</option>
                 <option value="Contacted">Contacted</option>
-                <option value="Confirmed">Confirmed</option>
-                <option value="Closed">Closed</option>
+                <option value="Completed">Completed</option>
               </select>
-              <input type="date" id="enq-filter-date" class="adm-input" title="Filter by submission date" />
+              <input type="date" id="enq-filter-date" class="adm-input" title="Filter by enquiry date" />
               <select id="enq-sort" class="adm-select">
                 <option value="newest">Newest First</option>
                 <option value="oldest">Oldest First</option>
@@ -297,25 +280,20 @@
               <table class="adm-table">
                 <thead>
                   <tr>
-                    <th>Enquiry ID</th>
                     <th>Customer Name</th>
-                    <th>Phone</th>
-                    <th>Email</th>
-                    <th>Preferred Vehicle</th>
-                    <th>Pick-up Date</th>
-                    <th>Drop-off Date</th>
-                    <th>Pick-up Location</th>
-                    <th>Message</th>
-                    <th>Submitted</th>
+                    <th>Phone Number</th>
+                    <th>Interested Vehicle</th>
+                    <th>Customer Message</th>
+                    <th>Enquiry Date</th>
                     <th>Status</th>
-                    <th>Actions</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody id="all-enquiries-tbody"></tbody>
               </table>
             </div>
 
-            <div id="enq-pagination" style="display:flex;align-items:center;justify-content:space-between;margin-top:1rem;font-size:0.84rem;color:#7C8998;">
+            <div id="enq-pagination" style="display:flex;align-items:center;justify-content:space-between;margin-top:1rem;font-size:0.84rem;color:#64748B;">
               <span id="enq-page-info">Page 1 of 1</span>
               <div style="display:flex;gap:0.5rem;">
                 <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="enq-prev-page">Prev</button>
@@ -332,28 +310,23 @@
           <div class="adm-page-head">
             <div>
               <h1>Settings</h1>
-              <p>Manage business details, WhatsApp contact, social links, and administrator credentials.</p>
+              <p>Update business contact details, WhatsApp enquiry number, and owner account.</p>
             </div>
           </div>
 
           <div class="adm-settings-grid">
             <form class="adm-panel" id="settings-business-form">
-              <h2 class="adm-panel__title" style="margin-bottom:1rem;">Business &amp; Website Settings</h2>
+              <h2 class="adm-panel__title" style="margin-bottom:1rem;">Contact &amp; Business Details</h2>
               <div class="adm-form-group">
                 <label for="set-business-name">Business Name</label>
                 <input type="text" id="set-business-name" class="adm-input" required />
               </div>
               <div class="adm-form-group">
-                <label for="set-logo-file">Business Logo (Upload or Path)</label>
-                <input type="text" id="set-business-logo" class="adm-input" placeholder="Optional image path" style="margin-bottom:0.4rem;" />
-                <input type="file" id="set-logo-file" accept=".png,.jpg,.jpeg,.webp,.svg" />
-              </div>
-              <div class="adm-form-group">
-                <label for="set-contact-phone">Website Contact Number</label>
+                <label for="set-contact-phone">Contact Number</label>
                 <input type="text" id="set-contact-phone" class="adm-input" />
               </div>
               <div class="adm-form-group">
-                <label for="set-whatsapp">WhatsApp Number</label>
+                <label for="set-whatsapp">WhatsApp Enquiry Number</label>
                 <input type="text" id="set-whatsapp" class="adm-input" />
               </div>
               <div class="adm-form-group">
@@ -361,37 +334,25 @@
                 <input type="email" id="set-email" class="adm-input" />
               </div>
               <div class="adm-form-group">
-                <label for="set-address">Business Address</label>
+                <label for="set-address">Goa Address</label>
                 <input type="text" id="set-address" class="adm-input" />
               </div>
-              <div class="adm-form-group">
-                <label for="set-ig">Instagram URL</label>
-                <input type="text" id="set-ig" class="adm-input" />
-              </div>
-              <div class="adm-form-group">
-                <label for="set-fb">Facebook URL</label>
-                <input type="text" id="set-fb" class="adm-input" />
-              </div>
-              <div class="adm-form-group">
-                <label for="set-yt">YouTube URL</label>
-                <input type="text" id="set-yt" class="adm-input" />
-              </div>
-              <button type="submit" class="adm-btn adm-btn--lime">Save Business Settings</button>
+              <button type="submit" class="adm-btn adm-btn--primary">Save Contact Details</button>
               <p id="settings-save-msg" style="font-size:0.84rem;font-weight:600;margin-top:0.6rem;"></p>
             </form>
 
             <div style="display:flex;flex-direction:column;gap:1.25rem;">
               <form class="adm-panel" id="settings-profile-form">
-                <h2 class="adm-panel__title" style="margin-bottom:1rem;">Admin Profile</h2>
+                <h2 class="adm-panel__title" style="margin-bottom:1rem;">Owner Account</h2>
                 <div class="adm-form-group">
-                  <label for="set-admin-name">Admin Name</label>
+                  <label for="set-admin-name">Owner Name</label>
                   <input type="text" id="set-admin-name" class="adm-input" required />
                 </div>
                 <div class="adm-form-group">
-                  <label for="set-admin-email">Admin Email</label>
+                  <label for="set-admin-email">Login Email</label>
                   <input type="email" id="set-admin-email" class="adm-input" required />
                 </div>
-                <button type="submit" class="adm-btn adm-btn--navy">Update Profile</button>
+                <button type="submit" class="adm-btn adm-btn--navy">Update Account</button>
                 <p id="profile-save-msg" style="font-size:0.84rem;font-weight:600;margin-top:0.6rem;"></p>
               </form>
 
@@ -415,9 +376,7 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       VEHICLE ADD / EDIT MODAL
-       ===================================================================== -->
+  <!-- Add / Edit Car Modal -->
   <div class="adm-modal" id="car-modal" aria-hidden="true">
     <div class="adm-backdrop" data-close-car-modal></div>
     <div class="adm-modal__dialog">
@@ -440,15 +399,7 @@
           <input type="text" id="car-model" class="adm-input" placeholder="e.g. LX 4x4" />
         </div>
         <div class="adm-form-group">
-          <label for="car-year">Manufacturing Year</label>
-          <input type="number" id="car-year" class="adm-input" value="2024" />
-        </div>
-        <div class="adm-form-group">
-          <label for="car-reg">Registration Number</label>
-          <input type="text" id="car-reg" class="adm-input" placeholder="e.g. GA-03-XX-XXXX" />
-        </div>
-        <div class="adm-form-group">
-          <label for="car-category">Vehicle Category *</label>
+          <label for="car-category">Category *</label>
           <select id="car-category" class="adm-select" required>
             <option value="hatchbacks">Hatchbacks</option>
             <option value="sedans">Sedans</option>
@@ -478,7 +429,7 @@
           <input type="number" id="car-seats" class="adm-input" value="5" min="2" max="20" />
         </div>
         <div class="adm-form-group">
-          <label for="car-luggage">Luggage Capacity (Bags)</label>
+          <label for="car-luggage">Luggage (Bags)</label>
           <input type="number" id="car-luggage" class="adm-input" value="2" min="1" max="10" />
         </div>
         <div class="adm-form-group">
@@ -486,64 +437,34 @@
           <input type="number" id="car-price" class="adm-input" required min="500" placeholder="e.g. 3499" />
         </div>
         <div class="adm-form-group">
-          <label for="car-weekend-price">Weekend Price (₹, optional)</label>
-          <input type="number" id="car-weekend-price" class="adm-input" min="500" />
+          <label for="car-available">Status</label>
+          <select id="car-available" class="adm-select">
+            <option value="true">Active (Visible on Website)</option>
+            <option value="false">Inactive (Hidden)</option>
+          </select>
         </div>
         <div class="adm-form-group adm-form-full">
-          <label for="car-image">Main Vehicle Image (Upload or Path)</label>
-          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.4rem;">
-            <img id="car-main-preview" src="/assets/images/cars/suv.webp" alt="Preview" style="width:96px;height:60px;object-fit:contain;background:#F8FAFC;border:1px solid #E5EAF0;border-radius:8px;" />
+          <label for="car-image">Car Image (Upload or Path)</label>
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <img id="car-main-preview" src="/assets/images/cars/suv.webp" alt="Preview" style="width:96px;height:60px;object-fit:contain;background:#FAFBFD;border:1px solid #E5EEF6;border-radius:8px;" />
             <div style="flex:1;display:flex;flex-direction:column;gap:0.35rem;">
               <input type="text" id="car-image" class="adm-input" value="assets/images/cars/suv.webp" />
-              <div style="display:flex;gap:0.5rem;align-items:center;">
-                <input type="file" id="car-image-file" accept=".jpg,.jpeg,.png,.webp" />
-                <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="car-remove-main-img">Reset</button>
-              </div>
+              <input type="file" id="car-image-file" accept=".jpg,.jpeg,.png,.webp" />
             </div>
           </div>
-        </div>
-        <div class="adm-form-group adm-form-full">
-          <label for="car-gallery-file">Additional Gallery Images</label>
-          <input type="file" id="car-gallery-file" accept=".jpg,.jpeg,.png,.webp" multiple />
-          <div id="car-gallery-preview" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.4rem;"></div>
         </div>
         <div class="adm-form-group adm-form-full">
           <label for="car-desc">Short Description</label>
           <textarea id="car-desc" class="adm-textarea" rows="2"></textarea>
         </div>
-        <div class="adm-form-group adm-form-full">
-          <label for="car-features">Vehicle Features (comma separated)</label>
-          <input type="text" id="car-features" class="adm-input" placeholder="AC, Bluetooth, Reverse Camera, Dual Airbags" />
-        </div>
-        <div class="adm-form-group adm-form-full">
-          <label for="car-available">Availability</label>
-          <select id="car-available" class="adm-select">
-            <option value="true">Available</option>
-            <option value="false">Unavailable</option>
-          </select>
-        </div>
         <div class="adm-form-full" style="display:flex;gap:0.75rem;justify-content:flex-end;">
           <button type="button" class="adm-btn adm-btn--outline" data-close-car-modal>Cancel</button>
-          <button type="submit" class="adm-btn adm-btn--lime">Save Vehicle</button>
+          <button type="submit" class="adm-btn adm-btn--primary">Save Car</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- =====================================================================
-       ENQUIRY DETAILS SIDE DRAWER
-       ===================================================================== -->
-  <div class="adm-drawer" id="enquiry-drawer" aria-hidden="true">
-    <div class="adm-backdrop" data-close-enquiry-drawer></div>
-    <div class="adm-drawer__panel">
-      <div class="adm-panel__head">
-        <h2 class="adm-panel__title">Enquiry Details</h2>
-        <button type="button" data-close-enquiry-drawer style="font-size:1.5rem;">&times;</button>
-      </div>
-      <div id="enquiry-drawer-body"></div>
-    </div>
-  </div>
-
-  <script src="js/admin.js"></script>
+  <script src="js/admin.js?v=2"></script>
 </body>
 </html>

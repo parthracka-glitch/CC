@@ -14,7 +14,7 @@ const enquirySchema = new mongoose.Schema(
     message: { type: String, default: "", trim: true },
     status: {
       type: String,
-      enum: ["New", "Contacted", "Confirmed", "Closed"],
+      enum: ["New", "Contacted", "Completed", "Confirmed", "Closed"],
       default: "New"
     }
   },

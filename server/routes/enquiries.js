@@ -7,7 +7,7 @@ const Enquiry = require("../models/Enquiry");
 const { requireAdminAPI } = require("../middleware/auth");
 
 const router = express.Router();
-const VALID_STATUSES = ["New", "Contacted", "Confirmed", "Closed"];
+const VALID_STATUSES = ["New", "Contacted", "Completed", "Confirmed", "Closed"];
 
 function formatEnquiry(doc) {
   return {
