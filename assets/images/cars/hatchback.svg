@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" fill="none">
+  <rect width="400" height="240" fill="#FAF6F0"/>
+  <ellipse cx="200" cy="196" rx="145" ry="16" fill="#08294C" fill-opacity="0.1"/>
+  <!-- Car Body: White Hatchback -->
+  <path d="M58 158 C58 134, 72 120, 96 116 L138 82 C156 70, 212 68, 258 78 L308 112 C332 118, 344 134, 344 156 L342 172 C342 178, 336 182, 326 182 L72 182 C62 182, 58 176, 58 158Z" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="2.5"/>
+  <!-- Windows -->
+  <path d="M108 116 L144 86 C160 76, 206 75, 246 84 L288 114 L108 116Z" fill="#1B3654"/>
+  <path d="M188 78 L192 115" stroke="#FFFFFF" stroke-width="4"/>
+  <!-- Grille & Headlight -->
+  <path d="M62 142 L92 140 L98 156 L62 156Z" fill="#E8EEF5"/>
+  <path d="M294 128 L334 134 L330 148 L294 144Z" fill="#E6F4FE" stroke="#9BB0C4" stroke-width="1.5"/>
+  <rect x="308" y="152" width="30" height="12" rx="4" fill="#1C2733"/>
+  <!-- Wheels -->
+  <circle cx="116" cy="180" r="28" fill="#1A222B"/>
+  <circle cx="116" cy="180" r="16" fill="#D5DCE4"/>
+  <circle cx="116" cy="180" r="6" fill="#08294C"/>
+  <circle cx="288" cy="180" r="28" fill="#1A222B"/>
+  <circle cx="288" cy="180" r="16" fill="#D5DCE4"/>
+  <circle cx="288" cy="180" r="6" fill="#08294C"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" fill="none">
+  <rect width="240" height="260" fill="#60A5FA"/>
+  <rect y="205" width="240" height="55" fill="#4ADE80"/>
+  <!-- Old Goa Basilica Silhouette -->
+  <rect x="64" y="108" width="112" height="105" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <path d="M90 108 L120 58 L150 108Z" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/>
+  <path d="M120 58 V40 M113 47 H127" stroke="#08294C" stroke-width="3"/>
+  <rect x="106" y="160" width="28" height="53" rx="14" fill="#78350F"/>
+  <circle cx="120" cy="126" r="10" fill="#94A3B8"/>
+  <rect x="44" y="130" width="20" height="83" fill="#E2E8F0"/>
+  <rect x="176" y="130" width="20" height="83" fill="#E2E8F0"/>
+</svg>

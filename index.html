@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Car Castle – Goa | Self-Drive Car Rental</title>
+  <meta
+    name="description"
+    content="Cruise through Goa your way with The Car Castle. Well-maintained self-drive hatchbacks, sedans, SUVs, and premium SUVs across North & South Goa."
+  />
+  <meta name="theme-color" content="#08294C" />
+  <link rel="canonical" href="https://thecarcastle.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="The Car Castle – Goa | Self-Drive Car Rental" />
+  <meta
+    property="og:description"
+    content="Freedom to explore. Cars to match your vibe. Book well-maintained self-drive cars across North & South Goa."
+  />
+  <meta property="og:url" content="https://thecarcastle.com/" />
+  <meta property="og:image" content="https://thecarcastle.com/assets/images/hero/hero-thar-sunset.webp" />
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter, Caveat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css?v=6" />
+  <link rel="stylesheet" href="css/sections.css?v=6" />
+  <link rel="stylesheet" href="css/goa-drives-modal.css?v=6" />
+  <link rel="stylesheet" href="css/responsive.css?v=6" />
+</head>
+<body>
+  <!-- =====================================================================
+       HEADER & NAVIGATION (Overlaid on Hero)
+       ===================================================================== -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand-logo" aria-label="The Car Castle Home">
+        <svg class="brand-logo__arc" viewBox="0 0 120 26" fill="none" aria-hidden="true">
+          <path
+            d="M8 21C24 9 48 4 74 7C92 9 106 14 114 20"
+            stroke="#D5F52F"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+          <path
+            d="M34 15C44 9 62 7 79 10"
+            stroke="#D5F52F"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            opacity="0.8"
+          />
+        </svg>
+        <span class="brand-logo__text">
+          <span class="brand-logo__the">THE</span>
+          <span class="brand-logo__name">CAR CASTLE</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <ul class="nav-list">
+          <li><a href="#home" class="nav-link is-active">Home</a></li>
+          <li><a href="our-cars.html" class="nav-link">Our Cars</a></li>
+          <li><a href="#goa-drives" class="nav-link">Goa Drives</a></li>
+          <li><a href="#why-us" class="nav-link">Why Us</a></li>
+          <li><a href="#testimonials" class="nav-link">Testimonials</a></li>
+          <li><a href="#faq" class="nav-link" data-open-faq>FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn--outline-light btn--sm" data-open-booking>
+          <span>Book Now</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+
+        <button
+          type="button"
+          class="mobile-menu-toggle"
+          id="mobile-menu-toggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer__backdrop" data-close-drawer></div>
+    <div class="mobile-drawer__panel" role="dialog" aria-label="Mobile Navigation">
+      <div class="mobile-drawer__top">
+        <span class="brand-logo__name">THE CAR CASTLE</span>
+        <button type="button" class="mobile-drawer__close" data-close-drawer aria-label="Close menu">&times;</button>
+      </div>
+      <ul class="mobile-nav-list">
+        <li><a href="#home" class="mobile-nav-link" data-close-drawer>Home</a></li>
+        <li><a href="our-cars.html" class="mobile-nav-link" data-close-drawer>Our Cars</a></li>
+        <li><a href="#goa-drives" class="mobile-nav-link" data-close-drawer>Goa Drives</a></li>
+        <li><a href="#why-us" class="mobile-nav-link" data-close-drawer>Why Us</a></li>
+        <li><a href="#testimonials" class="mobile-nav-link" data-close-drawer>Testimonials</a></li>
+        <li><a href="#faq" class="mobile-nav-link" data-open-faq data-close-drawer>FAQ</a></li>
+      </ul>
+      <button type="button" class="btn btn--lime btn--full" data-open-booking data-close-drawer>
+        Book Now &rarr;
+      </button>
+    </div>
+  </div>
+
+  <main>
+    <!-- ===================================================================
+         HERO SECTION
+         =================================================================== -->
+    <section class="hero" id="home">
+      <div class="hero__bg">
+        <img
+          src="assets/images/hero/hero-thar-sunset.webp"
+          alt="Black Mahindra Thar on a scenic palm-lined Goa coastal road at sunset"
+          class="hero__bg-img"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <div class="hero__overlay" aria-hidden="true"></div>
+      </div>
+
+      <!-- Top-Right Vintage Goa Map Cutout -->
+      <div class="hero-map-cutout" aria-hidden="true">
+        <img
+          src="assets/images/hero/goa-map.webp"
+          alt="Illustrated map of Goa with route markers"
+          class="hero-map-img"
+          decoding="async"
+        />
+      </div>
+
+      <div class="container hero__content">
+        <div class="hero__text">
+          <p class="hero__kicker">SELF DRIVE CAR RENTAL &middot; GOA</p>
+          <h1 class="hero__title">
+            Cruise<br />
+            Through Goa<br />
+            <span class="hero__title-script font-script">
+              Your Way
+              <svg class="hero__title-underline" viewBox="0 0 190 14" fill="none" aria-hidden="true">
+                <path d="M4 10C54 3 130 3 186 8" stroke="#D5F52F" stroke-width="4" stroke-linecap="round" />
+              </svg>
+            </span>
+          </h1>
+          <p class="hero__subtitle">
+            Freedom to explore. Cars to match your vibe.<br />
+            Discover Goa with The Car Castle.
+          </p>
+
+          <div class="hero__ctas">
+            <a href="our-cars.html" class="btn btn--lime">
+              <span>Explore Our Cars</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+
+            <button type="button" class="btn-video" data-open-video>
+              <span class="btn-video__circle" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
+                  <path d="M4 3.2v9.6l8.5-4.8L4 3.2z" />
+                </svg>
+              </span>
+              <span>Watch Video</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Right Handwritten Paper Note -->
+      <div class="hero-note-scrap" aria-hidden="true">
+        <p class="font-script">Explore.<br />Repeat.</p>
+        <svg viewBox="0 0 110 14" class="hero-note-scrap__underline" fill="none">
+          <path d="M4 9C32 3 76 4 106 8" stroke="#D5F52F" stroke-width="4" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <!-- Organic Torn-Paper Edge Transition -->
+      <div class="hero__torn-edge" aria-hidden="true">
+        <svg viewBox="0 0 1440 72" preserveAspectRatio="none">
+          <path
+            d="M0,48 L48,44 L96,51 L152,41 L210,49 L268,43 L330,50 L395,41 L460,48 L528,43 L595,50 L662,42 L735,49 L805,43 L872,50 L940,42 L1012,48 L1080,43 L1148,47 L1195,30 L1245,16 L1315,10 L1382,4 L1440,0 L1440,72 L0,72 Z"
+            fill="#F5EBDD"
+          />
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         FLOATING SEARCH / BOOKING BAR
+         =================================================================== -->
+    <section class="search-bar-section" aria-label="Quick Car Search">
+      <div class="container search-bar-wrap">
+        <!-- Decorative Airmail Wave Lines -->
+        <svg class="search-waves" viewBox="0 0 70 36" fill="none" aria-hidden="true">
+          <path d="M2 6C12 1 22 11 32 6C42 1 52 11 66 6" stroke="#08294C" stroke-opacity="0.35" stroke-width="1.3" />
+          <path d="M2 14C12 9 22 19 32 14C42 9 52 19 66 14" stroke="#08294C" stroke-opacity="0.35" stroke-width="1.3" />
+          <path d="M2 22C12 17 22 27 32 22C42 17 52 27 66 22" stroke="#08294C" stroke-opacity="0.35" stroke-width="1.3" />
+          <path d="M2 30C12 25 22 35 32 30C42 25 52 35 66 30" stroke="#08294C" stroke-opacity="0.35" stroke-width="1.3" />
+        </svg>
+
+        <form class="search-bar" id="car-search-form" novalidate>
+          <div class="search-field">
+            <span class="search-field__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7">
+                <rect x="3" y="4" width="18" height="17" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+              </svg>
+            </span>
+            <div class="search-field__body">
+              <label for="pickup-date" class="search-field__label">Pick-up Date</label>
+              <input type="date" id="pickup-date" name="pickupDate" class="search-field__input" required />
+            </div>
+          </div>
+
+          <div class="search-field">
+            <span class="search-field__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7">
+                <rect x="3" y="4" width="18" height="17" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+              </svg>
+            </span>
+            <div class="search-field__body">
+              <label for="dropoff-date" class="search-field__label">Drop-off Date</label>
+              <input type="date" id="dropoff-date" name="dropoffDate" class="search-field__input" required />
+            </div>
+          </div>
+
+          <div class="search-field">
+            <span class="search-field__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z" />
+                <circle cx="12" cy="9.5" r="2.5" />
+              </svg>
+            </span>
+            <div class="search-field__body">
+              <label for="pickup-location" class="search-field__label">Pick-up Location</label>
+              <select id="pickup-location" name="location" class="search-field__select" required>
+                <option value="Goa">Goa</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="search-field">
+            <span class="search-field__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13" />
+                <rect x="3" y="13" width="18" height="5" rx="2" />
+                <circle cx="7" cy="18" r="1.5" />
+                <circle cx="17" cy="18" r="1.5" />
+              </svg>
+            </span>
+            <div class="search-field__body">
+              <label for="car-type" class="search-field__label">Select Car Type</label>
+              <select id="car-type" name="carType" class="search-field__select" required>
+                <option value="all">All Cars</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn--navy search-bar__submit">
+            <span>Find Cars</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </form>
+        <p class="search-validation-msg" id="search-validation-msg" role="alert" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         OUR CARS SECTION
+         =================================================================== -->
+    <section class="fleet-section" id="our-cars">
+      <!-- Subtle Palm Tree Watermarks -->
+      <svg class="palm-watermark palm-watermark--left" viewBox="0 0 220 340" fill="none" aria-hidden="true">
+        <path d="M18 335 C38 240, 62 175, 94 118" stroke="#08294C" stroke-width="10" stroke-linecap="round" />
+        <path d="M94 118 C64 88, 28 84, 4 98 C34 98, 66 104, 94 118Z" fill="#08294C" />
+        <path d="M94 118 C72 72, 42 52, 14 48 C46 66, 72 88, 94 118Z" fill="#08294C" />
+        <path d="M94 118 C102 68, 128 38, 168 32 C136 52, 114 82, 94 118Z" fill="#08294C" />
+        <path d="M94 118 C130 88, 172 90, 208 112 C172 106, 134 108, 94 118Z" fill="#08294C" />
+        <path d="M94 118 C126 126, 160 150, 184 186 C152 162, 122 140, 94 118Z" fill="#08294C" />
+      </svg>
+
+      <svg class="palm-watermark palm-watermark--right" viewBox="0 0 220 340" fill="none" aria-hidden="true">
+        <path d="M196 335 C176 240, 152 175, 120 118" stroke="#08294C" stroke-width="10" stroke-linecap="round" />
+        <path d="M120 118 C150 88, 186 84, 212 98 C182 98, 150 104, 120 118Z" fill="#08294C" />
+        <path d="M120 118 C142 72, 172 52, 200 48 C168 66, 142 88, 120 118Z" fill="#08294C" />
+        <path d="M120 118 C112 68, 86 38, 46 32 C78 52, 100 82, 120 118Z" fill="#08294C" />
+        <path d="M120 118 C84 88, 42 90, 6 112 C42 106, 80 108, 120 118Z" fill="#08294C" />
+        <path d="M120 118 C88 126, 54 150, 30 186 C62 162, 92 140, 120 118Z" fill="#08294C" />
+      </svg>
+
+      <div class="container">
+        <header class="section-header section-header--center">
+          <span class="eyebrow-lined">OUR CARS</span>
+          <h2 class="section-heading">
+            Find Your Perfect <span class="font-script">Ride</span>
+          </h2>
+          <p class="section-subtitle">
+            From compact cars to premium SUVs &mdash; we've got the perfect wheels for your Goa adventure.
+          </p>
+        </header>
+
+        <div class="fleet-grid-wrapper">
+          <!-- Handwritten Annotation above Premium SUVs -->
+          <div class="fleet-annotation" aria-hidden="true">
+            <span class="font-script fleet-annotation__text">Drive in Style<br />Across Goa</span>
+            <svg class="fleet-annotation__arrow" viewBox="0 0 46 48" fill="none">
+              <path
+                d="M28 4 C14 14, 10 28, 15 43"
+                stroke="#08294C"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <path
+                d="M9 36 L15 44 L22 37"
+                stroke="#08294C"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <div class="fleet-grid" id="fleet-grid" aria-live="polite">
+            <!-- Dynamically rendered from js/data.js via CarCastleUI.renderCarCards() -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SPLIT FEATURE SECTION: WHY CHOOSE US + GOA DRIVES
+         =================================================================== -->
+    <section class="split-feature-section" id="why-us">
+      <!-- Subtle Coastal Road & SUV Backdrop on Lower-Right -->
+      <div class="split-coastal-backdrop" aria-hidden="true">
+        <img
+          src="assets/images/hero/hero-coastal-suv.webp"
+          alt=""
+          class="split-coastal-backdrop__img"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="split-coastal-backdrop__fade"></div>
+      </div>
+
+      <!-- Lower-Left Navy Geometric Accent & Faint Palm -->
+      <svg class="split-navy-wave" viewBox="0 0 420 110" fill="none" aria-hidden="true">
+        <path d="M0 42 C110 10, 220 78, 390 110 L0 110 Z" fill="#102F50" />
+        <path d="M0 68 C95 45, 195 88, 310 110 L0 110 Z" fill="#193B5C" opacity="0.65" />
+      </svg>
+
+      <div class="container split-feature-grid">
+        <!-- Left Column: Why Choose Us -->
+        <div class="why-us-col">
+          <span class="eyebrow-lined eyebrow-lined--left split-eyebrow">WHY CHOOSE US</span>
+          <h2 class="why-us-heading">
+            More Than Just<br />
+            <span class="font-script why-us-heading__accent">A Car Rental.</span>
+          </h2>
+
+          <ul class="why-us-benefits">
+            <li class="why-us-benefit">
+              <span class="benefit-icon-circle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13" />
+                  <rect x="3" y="13" width="18" height="5" rx="2" />
+                  <circle cx="7" cy="18" r="1.5" />
+                  <circle cx="17" cy="18" r="1.5" />
+                </svg>
+              </span>
+              <span>100% Self Drive Freedom</span>
+            </li>
+            <li class="why-us-benefit">
+              <span class="benefit-icon-circle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3Z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+              </span>
+              <span>Well-Maintained Cars</span>
+            </li>
+            <li class="why-us-benefit">
+              <span class="benefit-icon-circle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 13a8 8 0 0 1 16 0" />
+                  <rect x="3" y="13" width="3.5" height="5" rx="1.5" />
+                  <rect x="17.5" y="13" width="3.5" height="5" rx="1.5" />
+                  <path d="M19 18v1a2 2 0 0 1-2 2h-4" />
+                </svg>
+              </span>
+              <span>24/7 Support</span>
+            </li>
+            <li class="why-us-benefit">
+              <span class="benefit-icon-circle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8Z" />
+                </svg>
+              </span>
+              <span>Easy Booking</span>
+            </li>
+          </ul>
+
+          <button type="button" class="btn btn--navy-lime-outline" data-open-booking>
+            <span>Know More</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+
+        <!-- Center Visual: Goa Signpost Polaroid -->
+        <div class="polaroid-bridge">
+          <figure class="polaroid polaroid--bridge">
+            <img
+              src="assets/images/destinations/signpost.webp"
+              alt="Wooden Goa beach signpost reading Baga, Calangute, Anjuna, Palolem"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        </div>
+
+        <!-- Right Column: Goa Drives -->
+        <div class="goa-drives-col" id="goa-drives">
+          <div class="goa-drives-top">
+            <div class="goa-drives-copy">
+              <span class="eyebrow-lined split-eyebrow">GOA DRIVES</span>
+              <h2 class="goa-drives-heading">
+                Explore<br />
+                Goa's<br />
+                <span class="font-script goa-drives-heading__iconic">Iconic</span> Spots
+              </h2>
+              <p class="goa-drives-text">
+                Hit the roads and explore the most stunning beaches, vibrant markets and hidden gems.
+              </p>
+            </div>
+
+            <!-- 2-Polaroid Collage + Route Pin -->
+            <div class="polaroid-collage" aria-hidden="true">
+              <svg class="collage-route" viewBox="0 0 220 200" fill="none">
+                <path
+                  d="M28 118 C65 178, 145 175, 185 112"
+                  stroke="#102F50"
+                  stroke-opacity="0.45"
+                  stroke-width="1.6"
+                  stroke-dasharray="5 5"
+                />
+              </svg>
+              <span class="collage-pin">
+                <svg viewBox="0 0 24 30" width="22" height="28" fill="none">
+                  <path d="M12 0C5.4 0 0 5.4 0 12C0 21 12 30 12 30C12 30 24 21 24 12C24 5.4 18.6 0 12 0Z" fill="#102F50" />
+                  <circle cx="12" cy="12" r="4.5" fill="#C8F51A" />
+                </svg>
+              </span>
+
+              <figure class="polaroid polaroid--church">
+                <img src="assets/images/destinations/church.webp" alt="Old Goa heritage church" loading="lazy" decoding="async" />
+              </figure>
+              <figure class="polaroid polaroid--sunset">
+                <img src="assets/images/destinations/sunset-palms.webp" alt="Sunset over Goa palms" loading="lazy" decoding="async" />
+              </figure>
+            </div>
+          </div>
+
+          <div class="goa-drives-cta-wrap">
+            <button type="button" class="btn btn--lime-brand" data-open-destinations>
+              <span>Explore Destinations</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TESTIMONIALS SECTION (Goa Coastal Editorial Redesign)
+         =================================================================== -->
+    <section class="testimonials-section" id="testimonials">
+      <!-- Soft Goa Coastal Sunset Background -->
+      <div class="testimonials-bg" aria-hidden="true">
+        <img
+          src="assets/images/hero/hero-thar-sunset.webp"
+          alt=""
+          class="testimonials-bg__img"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="testimonials-bg__overlay"></div>
+      </div>
+
+      <!-- Subtle Palm Elements on Sides -->
+      <svg class="testimonials-palm testimonials-palm--left" viewBox="0 0 220 340" fill="none" aria-hidden="true">
+        <path d="M18 335 C38 240, 62 175, 94 118" stroke="#0B3154" stroke-width="10" stroke-linecap="round" />
+        <path d="M94 118 C64 88, 28 84, 4 98 C34 98, 66 104, 94 118Z" fill="#0B3154" />
+        <path d="M94 118 C72 72, 42 52, 14 48 C46 66, 72 88, 94 118Z" fill="#0B3154" />
+        <path d="M94 118 C102 68, 128 38, 168 32 C136 52, 114 82, 94 118Z" fill="#0B3154" />
+        <path d="M94 118 C130 88, 172 90, 208 112 C172 106, 134 108, 94 118Z" fill="#0B3154" />
+      </svg>
+      <svg class="testimonials-palm testimonials-palm--right" viewBox="0 0 220 340" fill="none" aria-hidden="true">
+        <path d="M196 335 C176 240, 152 175, 120 118" stroke="#0B3154" stroke-width="10" stroke-linecap="round" />
+        <path d="M120 118 C150 88, 186 84, 212 98 C182 98, 150 104, 120 118Z" fill="#0B3154" />
+        <path d="M120 118 C142 72, 172 52, 200 48 C168 66, 142 88, 120 118Z" fill="#0B3154" />
+        <path d="M120 118 C112 68, 86 38, 46 32 C78 52, 100 82, 120 118Z" fill="#0B3154" />
+        <path d="M120 118 C84 88, 42 90, 6 112 C42 106, 80 108, 120 118Z" fill="#0B3154" />
+      </svg>
+
+      <div class="container testimonials-inner">
+        <header class="testimonials-header">
+          <span class="testimonials-eyebrow">REAL TRAVELLERS &nbsp;|&nbsp; REAL EXPERIENCES</span>
+          <h2 class="testimonials-title">
+            What Our Customers <span class="font-script testimonials-say-accent">Say</span>
+          </h2>
+          <p class="testimonials-subtitle">
+            Don't just take our word for it &mdash; here's what our happy customers have to say about renting with Car Castle Goa.
+          </p>
+          <span class="testimonials-divider" aria-hidden="true"></span>
+        </header>
+
+        <div class="testimonials-carousel-wrap" id="testimonials-carousel-wrap">
+          <button
+            type="button"
+            class="carousel-nav-btn carousel-nav-btn--prev"
+            id="testimonial-prev"
+            aria-label="Previous testimonials"
+          >
+            &lsaquo;
+          </button>
+
+          <div class="testimonials-track" id="testimonials-track">
+            <!-- Rendered by js/main.js from CAR_CASTLE_DATA.testimonials -->
+          </div>
+
+          <button
+            type="button"
+            class="carousel-nav-btn carousel-nav-btn--next"
+            id="testimonial-next"
+            aria-label="Next testimonials"
+          >
+            &rsaquo;
+          </button>
+        </div>
+
+        <!-- Pagination Dots -->
+        <div class="testimonials-dots" id="testimonials-dots" role="tablist" aria-label="Testimonial slides"></div>
+
+        <!-- Bottom Trust Strip -->
+        <div class="testimonials-trust-strip">
+          <div class="trust-pill">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13" />
+              <rect x="3" y="13" width="18" height="5" rx="2" />
+              <circle cx="7" cy="18" r="1.5" />
+              <circle cx="17" cy="18" r="1.5" />
+            </svg>
+            <span>Well-Maintained Cars</span>
+          </div>
+          <div class="trust-pill">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3Z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+            <span>Transparent Pricing</span>
+          </div>
+          <div class="trust-pill">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 13a8 8 0 0 1 16 0" />
+              <rect x="3" y="13" width="3.5" height="5" rx="1.5" />
+              <rect x="17.5" y="13" width="3.5" height="5" rx="1.5" />
+              <path d="M19 18v1a2 2 0 0 1-2 2h-4" />
+            </svg>
+            <span>24&times;7 Support</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         BOTTOM CTA BANNER
+         =================================================================== -->
+    <section class="cta-banner" aria-label="Book Your Self-Drive Car">
+      <!-- Top Curved Cream Transition -->
+      <div class="cta-banner__curve-top" aria-hidden="true">
+        <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+          <path d="M0,0 L1440,0 L1440,18 Q720,62 0,18 Z" fill="#F5EBDD" />
+        </svg>
+      </div>
+
+      <img
+        src="assets/images/banners/twilight-road.webp"
+        alt="Winding coastal highway in Goa at dusk"
+        class="cta-banner__bg"
+        loading="lazy"
+        decoding="async"
+      />
+      <div class="cta-banner__overlay" aria-hidden="true"></div>
+
+      <div class="container cta-banner__content">
+        <h2 class="cta-banner__title">Ready to Hit the Roads of Goa?</h2>
+        <p class="cta-banner__subtitle">
+          Book your self-drive car today with The Car Castle!
+        </p>
+        <button type="button" class="btn btn--lime btn--lg" data-open-booking>
+          <span>Book Now</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER
+       ===================================================================== -->
+  <footer class="site-footer" id="footer">
+    <div class="site-footer__wave" aria-hidden="true">
+      <svg viewBox="0 0 1440 42" preserveAspectRatio="none">
+        <path d="M0,28 Q360,-10 720,24 T1440,14 L1440,42 L0,42 Z" fill="#051B34" />
+      </svg>
+    </div>
+
+    <div class="container">
+      <div class="footer-main">
+        <a href="#home" class="brand-logo" aria-label="The Car Castle">
+          <svg class="brand-logo__arc" viewBox="0 0 120 26" fill="none" aria-hidden="true">
+            <path
+              d="M8 21C24 9 48 4 74 7C92 9 106 14 114 20"
+              stroke="#D5F52F"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="brand-logo__text">
+            <span class="brand-logo__the">THE</span>
+            <span class="brand-logo__name">CAR CASTLE</span>
+          </span>
+        </a>
+
+        <nav class="footer-nav" aria-label="Footer Navigation">
+          <a href="#home">Home</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="our-cars.html">Our Cars</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="#goa-drives">Goa Drives</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="#why-us">Why Us</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="#testimonials">Testimonials</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="#faq" data-open-faq>FAQ</a>
+        </nav>
+
+        <div class="footer-socials" aria-label="Social Media">
+          <a href="#footer" class="social-icon" data-social="instagram" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          <a href="#footer" class="social-icon" data-social="facebook" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z" />
+            </svg>
+          </a>
+          <a href="#footer" class="social-icon" data-social="youtube" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8ZM10 15.2V8.8L15.5 12 10 15.2Z" />
+            </svg>
+          </a>
+          <a href="#footer" class="social-icon social-icon--lime" data-social="whatsapp" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.1c-.2.6-1.3 1.1-1.8 1.2-.5.1-1 .1-1.6-.1-.4-.1-.9-.3-1.6-.6-2.7-1.2-4.5-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 .9-2.2.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.4.2.5.7 1.8.8 1.9.1.1.1.3 0 .5-.1.2-.2.3-.3.5l-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1.2-.2.8-.9 1-1.2.2-.3.4-.2.7-.1.3.1 1.8.9 2.1 1 .3.2.5.2.6.4.1.2.1.8-.1 1.4Z" />
+            </svg>
+          </a>
+        </div>
+
+        <p class="footer-tagline font-script text-lime" id="footer-tagline">Drive Goa. Your Way.</p>
+      </div>
+
+      <div class="footer-contact-strip" id="footer-contact-strip">
+        <span><strong>Address:</strong> Verem, Reis Magos, Pin-403114, Goa, India</span>
+        <span><strong>Phone:</strong> <a href="tel:+918007837458">+91 8007837458</a> / <a href="tel:+917867286682">+91 7867286682</a></span>
+        <span><strong>Email:</strong> <a href="mailto:carcastle@gmail.com">carcastle@gmail.com</a></span>
+      </div>
+
+      <div class="footer-bottom">
+        <p id="footer-copyright">&copy; 2026 Car Castle. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="#footer" id="footer-privacy">Privacy Policy</a>
+          <span aria-hidden="true">|</span>
+          <a href="#footer" id="footer-terms">Terms &amp; Conditions</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       INTERACTIVE MODALS (Booking, Video, Destinations, FAQ)
+       ===================================================================== -->
+  <div class="modal" id="booking-modal" aria-hidden="true" role="dialog" aria-labelledby="booking-modal-title">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog">
+      <button type="button" class="modal__close" data-close-modal aria-label="Close modal">&times;</button>
+      <span class="eyebrow-lined eyebrow-lined--left">QUICK RESERVATION</span>
+      <h3 class="modal__title" id="booking-modal-title">Book Your Goa Ride</h3>
+      <p class="modal__subtitle" id="booking-modal-summary">
+        Select your preferred dates and vehicle category. Instant confirmation with zero hidden fees.
+      </p>
+      <p class="modal__subtitle" id="booking-contact-hint" style="margin-top:-0.85rem;font-size:0.8rem;"></p>
+
+      <form class="booking-form" id="modal-booking-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="modal-name">Full Name</label>
+            <input type="text" id="modal-name" required placeholder="e.g. Rohan Sharma" />
+          </div>
+          <div class="form-group">
+            <label for="modal-phone">WhatsApp / Phone</label>
+            <input type="tel" id="modal-phone" required placeholder="+91 98XXX XXXXX" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="modal-car">Car Category</label>
+            <select id="modal-car">
+              <option value="Hatchbacks">Hatchbacks (From ₹1,499/day)</option>
+              <option value="Sedans">Sedans (From ₹1,999/day)</option>
+              <option value="SUVs">SUVs (From ₹2,499/day)</option>
+              <option value="Premium SUVs">Premium SUVs (From ₹3,499/day)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="modal-location">Pick-up Point</label>
+            <select id="modal-location">
+              <option value="Dabolim Airport (GOI)">Dabolim Airport (GOI)</option>
+              <option value="Mopa Airport (GOX)">Mopa Airport (GOX)</option>
+              <option value="Calangute / Baga">Calangute / Baga</option>
+              <option value="Panaji City">Panaji City</option>
+              <option value="Madgaon / South Goa">Madgaon / South Goa</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="modal-pickup">Pick-up Date</label>
+            <input type="date" id="modal-pickup" required />
+          </div>
+          <div class="form-group">
+            <label for="modal-dropoff">Drop-off Date</label>
+            <input type="date" id="modal-dropoff" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="modal-email">Email (Optional)</label>
+            <input type="email" id="modal-email" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="modal-message">Message (Optional)</label>
+            <input type="text" id="modal-message" placeholder="Any special request..." />
+          </div>
+        </div>
+        <button type="submit" class="btn btn--lime btn--full">Send WhatsApp Enquiry &rarr;</button>
+        <p class="booking-form__feedback" id="booking-feedback" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="video-modal" aria-hidden="true" role="dialog" aria-labelledby="video-modal-title">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--wide">
+      <button type="button" class="modal__close" data-close-modal aria-label="Close modal">&times;</button>
+      <h3 class="modal__title" id="video-modal-title">Drive Goa with The Car Castle</h3>
+      <div class="video-placeholder">
+        <img src="assets/images/banners/twilight-road.webp" alt="Goa coastal drive preview" loading="lazy" decoding="async" />
+        <div class="video-placeholder__overlay">
+          <p>Coastal highways, palm-lined routes, and effortless self-drive pickup across North &amp; South Goa.</p>
+          <button type="button" class="btn btn--lime" data-open-booking data-close-modal>
+            Reserve Your Car &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="destinations-modal" aria-hidden="true" role="dialog" aria-labelledby="destinations-modal-title">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--goa-drives">
+      <button type="button" class="modal__close" data-close-modal aria-label="Close Goa Drives modal">&times;</button>
+
+      <!-- Modal Split Hero -->
+      <div class="gd-hero">
+        <div class="gd-hero__bg" aria-hidden="true">
+          <img src="assets/images/hero/hero-coastal-suv.webp" alt="" loading="lazy" decoding="async" />
+        </div>
+
+        <div class="gd-hero__left">
+          <span class="gd-hero__kicker">GOA DRIVES</span>
+          <h3 class="gd-hero__title" id="destinations-modal-title">
+            Explore Goa's
+            <span class="font-script">Iconic Spots</span>
+          </h3>
+          <p class="gd-hero__copy">
+            Plan your drive to the most stunning beaches, vibrant markets and hidden gems.
+          </p>
+          <a href="#gd-destinations-grid" class="btn btn--lime btn--sm">
+            <span>Explore Destinations</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <div class="gd-hero__note" aria-hidden="true">
+          <p class="font-script">Drive.<br />Explore.<br />Repeat.</p>
+          <svg viewBox="0 0 110 14" fill="none">
+            <path d="M4 9C32 3 76 4 106 8" stroke="#D5F52F" stroke-width="4" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Region Tabs -->
+      <div class="gd-tabs-wrap">
+        <div class="gd-tabs" role="tablist" aria-label="Goa Regions" id="gd-region-tabs">
+          <button type="button" class="gd-tab is-active" role="tab" aria-selected="true" data-region="north">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z" />
+              <circle cx="12" cy="9.5" r="2.5" />
+            </svg>
+            <span>North Goa</span>
+          </button>
+
+          <button type="button" class="gd-tab" role="tab" aria-selected="false" data-region="central">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 21V9M12 9C8 6 4 7 2 10M12 9c4-3 8-2 10 1M12 9c-2-5-6-6-9-4M12 9c2-5 6-6 9-4" stroke-linecap="round" />
+            </svg>
+            <span>Central Goa</span>
+          </button>
+
+          <button type="button" class="gd-tab" role="tab" aria-selected="false" data-region="south">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M2 16c2-2 4-2 6 0s4 2 6 0 4-2 6 0" stroke-linecap="round" />
+              <path d="M2 20c2-2 4-2 6 0s4 2 6 0 4-2 6 0" stroke-linecap="round" />
+              <circle cx="17" cy="7" r="3" />
+            </svg>
+            <span>South Goa</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="gd-body">
+        <!-- Destination Detail View (hidden until a card is clicked) -->
+        <div class="gd-detail" id="gd-detail-view" hidden></div>
+
+        <!-- 3-Column Destination Cards Grid -->
+        <div class="gd-grid" id="gd-destinations-grid" aria-live="polite"></div>
+
+        <!-- Recommended Road Trip Banner -->
+        <div class="gd-roadtrip">
+          <div class="gd-roadtrip__left">
+            <span class="gd-roadtrip__badge">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+                <path d="M8 1l2.2 4.5 5 .7-3.6 3.5.9 5L8 12.3 3.5 14.7l.9-5L.8 6.2l5-.7L8 1Z" />
+              </svg>
+              <span>Recommended Route</span>
+            </span>
+            <h4 class="gd-roadtrip__title">North Goa Road Trip</h4>
+            <p class="gd-roadtrip__route">Baga &rarr; Calangute &rarr; Anjuna &rarr; Vagator</p>
+            <div class="gd-roadtrip__meta">
+              <span class="gd-roadtrip__tag">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="#D5F52F" aria-hidden="true">
+                  <path d="M8 1l2.2 4.5 5 .7-3.6 3.5.9 5L8 12.3 3.5 14.7l.9-5L.8 6.2l5-.7L8 1Z" />
+                </svg>
+                <span>Top Attractions</span>
+              </span>
+              <a
+                href="https://www.google.com/maps/dir/Baga+Beach+Goa/Calangute+Beach+Goa/Anjuna+Beach+Goa/Vagator+Beach+Goa"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn--lime btn--sm"
+              >
+                <span>Explore This Route</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="gd-roadtrip__polaroid" aria-hidden="true">
+            <figure class="polaroid">
+              <img src="assets/images/destinations/roadtrip-baga.webp" alt="North Goa coastal road trip" loading="lazy" decoding="async" />
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="faq-modal" aria-hidden="true" role="dialog" aria-labelledby="faq-modal-title">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog">
+      <button type="button" class="modal__close" data-close-modal aria-label="Close modal">&times;</button>
+      <span class="eyebrow-lined eyebrow-lined--left">FAQ</span>
+      <h3 class="modal__title" id="faq-modal-title">Frequently Asked Questions</h3>
+      <div class="faq-list" id="faq-list">
+        <!-- Dynamically rendered from js/data.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/config.js?v=6"></script>
+  <script src="js/data.js?v=6"></script>
+  <script src="js/booking.js?v=6"></script>
+  <script src="js/components.js?v=6"></script>
+  <script src="js/main.js?v=6"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Design System Tokens — The Car Castle, Goa
+   ========================================================================== */
+
+:root {
+  /* Brand & Surface Colors */
+  --color-navy: #08294C;
+  --color-navy-deep: #051B34;
+  --color-navy-soft: #0E3764;
+  --color-cream: #F5EBDD;
+  --color-cream-dark: #E8DBC8;
+  --color-surface: #FAF6F0;
+  --color-white: #FFFFFF;
+  --color-lime: #D5F52F;
+  --color-lime-hover: #C2E31E;
+  --color-star: #F5A623;
+  --color-pin-red: #D93829;
+  --color-pin-blue: #3B82F6;
+
+  /* Text Colors */
+  --color-text-primary: #08294C;
+  --color-text-secondary: #3E4F61;
+  --color-text-muted: #667585;
+  --color-text-on-dark: #FFFFFF;
+  --color-text-on-dark-muted: rgba(255, 255, 255, 0.82);
+
+  /* Borders & Dividers */
+  --color-border-light: rgba(8, 41, 76, 0.1);
+  --color-border-card: rgba(8, 41, 76, 0.08);
+  --color-border-dark: rgba(255, 255, 255, 0.25);
+
+  /* Typography */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-script: 'Caveat', cursive;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.625rem;    /* 26px */
+  --text-3xl: 2.25rem;     /* 36px */
+  --text-4xl: 3rem;        /* 48px */
+  --text-hero: clamp(2.5rem, 4.8vw, 4.1rem);
+  --text-hero-script: clamp(2.8rem, 5.4vw, 4.6rem);
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-card: 18px;
+  --radius-search: 24px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 10px 28px rgba(8, 41, 76, 0.07);
+  --shadow-card-hover: 0 16px 36px rgba(8, 41, 76, 0.13);
+  --shadow-search: 0 18px 44px rgba(8, 41, 76, 0.15);
+  --shadow-polaroid: 0 14px 30px rgba(8, 41, 76, 0.16);
+  --shadow-modal: 0 24px 60px rgba(5, 27, 52, 0.35);
+
+  /* Layout */
+  --container-max: 1220px;
+  --container-pad: clamp(1.25rem, 4vw, 2.5rem);
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 180ms var(--ease-out);
+  --transition-med: 280ms var(--ease-out);
+}

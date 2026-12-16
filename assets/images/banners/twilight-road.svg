@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 420" fill="none">
+  <defs>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B2E59"/>
+      <stop offset="55%" stop-color="#1D4E89"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="420" fill="url(#dusk)"/>
+  <!-- Distant Hills & Sea -->
+  <path d="M0 240 Q280 180 620 235 T1440 215 L1440 420 L0 420Z" fill="#0A2540"/>
+  <path d="M0 265 Q480 230 920 270 L1440 245 L1440 420 L0 420Z" fill="#0F3A60"/>
+  <!-- Winding Coastal Road -->
+  <path d="M920 420 C900 340, 1020 305, 1180 250 L1270 250 C1140 315, 1070 355, 1140 420Z" fill="#1E293B"/>
+  <path d="M1030 420 C995 345, 1090 310, 1225 250" stroke="#FACC15" stroke-width="4" stroke-dasharray="18 14"/>
+</svg>

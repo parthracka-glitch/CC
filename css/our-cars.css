@@ -1,0 +1,547 @@
+/* ==========================================================================
+   Our Cars Page Stylesheet — Editorial Coastal Redesign
+   Palette: #F8F5F0 bg, #FFFFFF cards, #172629 primary, #667276 muted,
+            #B58F51 gold accent, #F3EBDD soft accent
+   ========================================================================== */
+
+body.page-our-cars {
+  background-color: #F8F5F0;
+  background-image: none;
+  color: #172629;
+}
+
+/* 1. Clean White Header */
+.page-our-cars .site-header--light {
+  position: sticky;
+  top: 0;
+  background: #FFFFFF;
+  border-bottom: 1px solid rgba(23, 38, 41, 0.08);
+  padding-block: 0.9rem;
+  box-shadow: 0 2px 12px rgba(23, 38, 41, 0.04);
+}
+
+.page-our-cars .site-header--light .brand-logo {
+  color: #172629;
+}
+
+.page-our-cars .site-header--light .nav-link {
+  color: #667276;
+}
+
+.page-our-cars .site-header--light .nav-link:hover,
+.page-our-cars .site-header--light .nav-link.is-active {
+  color: #172629;
+}
+
+.page-our-cars .site-header--light .nav-link.is-active::after {
+  background-color: #B58F51;
+}
+
+.page-our-cars .site-header--light .mobile-menu-toggle span {
+  background-color: #172629;
+}
+
+.btn--editorial-dark {
+  background-color: #172629;
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(23, 38, 41, 0.14);
+}
+
+.btn--editorial-dark:hover {
+  background-color: #24383C;
+}
+
+/* 2. Coastal Editorial Hero */
+.cars-hero {
+  position: relative;
+  min-height: 250px;
+  padding-block: 3rem 4.25rem;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background-color: #F8F5F0;
+}
+
+.cars-hero__bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 64%;
+  z-index: 0;
+}
+
+.cars-hero__bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 60%;
+}
+
+.cars-hero__overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #F8F5F0 0%, rgba(248, 245, 240, 0.94) 24%, rgba(248, 245, 240, 0.48) 58%, rgba(248, 245, 240, 0.08) 100%),
+    linear-gradient(0deg, #F8F5F0 0%, rgba(248, 245, 240, 0) 35%);
+}
+
+.cars-hero__content {
+  position: relative;
+  z-index: 2;
+}
+
+.cars-hero__text {
+  max-width: 540px;
+  color: #172629;
+}
+
+.cars-hero__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #B58F51;
+  margin-bottom: 0.45rem;
+}
+
+.cars-hero__kicker::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 1px;
+  background-color: rgba(181, 143, 81, 0.45);
+}
+
+.cars-hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 3.8vw, 3.15rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #172629;
+  margin-bottom: 0.55rem;
+}
+
+.cars-hero__subtitle {
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: #667276;
+}
+
+/* 3. Booking Summary Bar & Category Pills */
+.our-fleet-section {
+  position: relative;
+  padding-top: 0;
+  padding-bottom: 4.25rem;
+}
+
+.editorial-booking-bar {
+  position: relative;
+  z-index: 5;
+  margin-top: -2.25rem;
+  margin-bottom: 1.35rem;
+  background-color: #FFFFFF;
+  border-radius: 18px;
+  border: 1px solid rgba(23, 38, 41, 0.08);
+  box-shadow: 0 12px 32px rgba(23, 38, 41, 0.07);
+  padding: 0.9rem 1.25rem;
+}
+
+.page-our-cars .summary-pill {
+  background-color: transparent;
+  color: #667276;
+  padding: 0.25rem 0.65rem 0.25rem 0;
+  border-right: 1px solid rgba(23, 38, 41, 0.1);
+  border-radius: 0;
+  font-size: 0.86rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.page-our-cars .summary-pill:last-child {
+  border-right: none;
+}
+
+.page-our-cars .summary-pill strong {
+  color: #172629;
+}
+
+.category-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.category-tab {
+  padding: 0.52rem 1.1rem;
+  border-radius: var(--radius-pill);
+  background-color: #FFFFFF;
+  border: 1px solid rgba(23, 38, 41, 0.1);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #667276;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.category-tab:hover {
+  background-color: #F3EBDD;
+  color: #172629;
+}
+
+.category-tab.is-active {
+  background-color: #172629;
+  color: #FFFFFF;
+  border-color: #172629;
+}
+
+/* 4. 3-Column Vehicle Grid & Consistent Horizontal Cards */
+.fleet-20-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.fleet-item-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(23, 38, 41, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(23, 38, 41, 0.05);
+  padding: 1rem 1.1rem;
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 128px;
+  cursor: pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.fleet-item-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(23, 38, 41, 0.09);
+  border-color: rgba(181, 143, 81, 0.45);
+}
+
+.fleet-item-card__media {
+  height: 92px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.fleet-item-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.fleet-item-card__info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 0.35rem;
+}
+
+.fleet-item-card__name {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #172629;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fleet-item-card__specs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #667276;
+}
+
+.spec-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+}
+
+.fleet-item-card__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.fleet-item-card__price {
+  font-size: 0.76rem;
+  color: #667276;
+  line-height: 1.2;
+}
+
+.fleet-item-card__price strong {
+  display: block;
+  font-size: 0.9rem;
+  color: #172629;
+  font-weight: 800;
+}
+
+.fleet-item-card__btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: #F3EBDD;
+  color: #172629;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.fleet-item-card:hover .fleet-item-card__btn {
+  background-color: #B58F51;
+  color: #FFFFFF;
+  transform: translateX(2px);
+}
+
+/* 5. Consistent Restrained Why Choose Us Strip & Footer on Our Cars */
+.why-strip-section {
+  position: relative;
+  padding-block: 1.5rem 3.5rem;
+}
+
+.why-strip-grid {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  align-items: center;
+  gap: 2rem;
+  background: #F3EBDD;
+  border-radius: 20px;
+  padding: 2rem 2.25rem;
+}
+
+.why-strip-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.3vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #172629;
+  margin-top: 0.35rem;
+}
+
+.why-strip-heading .font-script {
+  font-size: 1.22em;
+  color: #B58F51;
+}
+
+.why-strip-benefits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.why-benefit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.75rem;
+  position: relative;
+}
+
+.why-benefit:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 18%;
+  height: 64%;
+  width: 1px;
+  background-color: rgba(23, 38, 41, 0.14);
+}
+
+.why-benefit__icon {
+  color: #172629;
+  display: inline-flex;
+}
+
+.why-benefit__label {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #172629;
+  line-height: 1.3;
+}
+
+.rounded-cta-section {
+  padding-bottom: 4rem;
+}
+
+.rounded-cta-banner {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  min-height: 170px;
+  display: flex;
+  align-items: center;
+  padding: 2.25rem 3rem;
+}
+
+.rounded-cta-banner__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rounded-cta-banner__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(23, 38, 41, 0.94) 0%, rgba(23, 38, 41, 0.82) 48%, rgba(23, 38, 41, 0.2) 100%);
+}
+
+.rounded-cta-banner__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem 3rem;
+  color: #FFFFFF;
+}
+
+.rounded-cta-banner__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+  font-weight: 800;
+}
+
+.rounded-cta-banner__subtitle {
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.page-our-cars .site-footer {
+  background-color: #172629;
+}
+
+.page-our-cars .site-footer__wave svg path {
+  fill: #172629;
+}
+
+/* Vehicle Details Modal Preview */
+.vehicle-modal-preview {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  align-items: center;
+  gap: 1rem;
+  background: #FFFFFF;
+  border: 1px solid rgba(23, 38, 41, 0.1);
+  border-radius: var(--radius-md);
+  padding: 0.85rem;
+  margin-bottom: 1.15rem;
+}
+
+.vehicle-modal-preview img {
+  width: 100%;
+  height: 95px;
+  object-fit: contain;
+}
+
+.vehicle-modal-preview h4 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #172629;
+  margin-bottom: 0.2rem;
+}
+
+.vehicle-modal-preview p {
+  font-size: 0.84rem;
+  color: #667276;
+}
+
+/* 6. Responsive Breakpoints (Tablet 2-col, Mobile 1-col) */
+@media (max-width: 1080px) {
+  .fleet-20-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .why-strip-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .why-strip-left .eyebrow-lined--left::before {
+    display: block;
+  }
+}
+
+@media (max-width: 767px) {
+  .cars-hero {
+    min-height: 200px;
+    padding-block: 2.25rem 3.5rem;
+  }
+
+  .cars-hero__bg {
+    width: 100%;
+    opacity: 0.22;
+  }
+
+  .cars-hero__overlay {
+    display: none;
+  }
+
+  .page-our-cars .summary-pill {
+    border-right: none;
+    padding-right: 0.5rem;
+  }
+
+  .fleet-20-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .why-strip-benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .why-benefit::after {
+    display: none;
+  }
+
+  .rounded-cta-banner {
+    padding: 1.75rem 1.35rem;
+  }
+
+  .vehicle-modal-preview {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .inline-date-editor {
+    grid-template-columns: 1fr !important;
+  }
+}

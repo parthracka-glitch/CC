@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="400" fill="url(#sky)"/>
+  <!-- Ocean & Sand -->
+  <path d="M0 240 L320 220 L320 310 L0 310Z" fill="url(#sea)"/>
+  <path d="M0 285 Q160 270 320 300 L320 400 L0 400Z" fill="#FDE68A"/>
+  <!-- Palm Fronds Top -->
+  <path d="M160 40 C100 10, 40 28, 10 58 C60 42, 110 42, 160 40Z" fill="#14532D"/>
+  <path d="M160 40 C220 12, 275 30, 310 62 C255 44, 205 44, 160 40Z" fill="#166534"/>
+  <!-- Wooden Post -->
+  <rect x="150" y="96" width="20" height="270" rx="4" fill="#78350F"/>
+  <!-- Sign Boards -->
+  <g transform="rotate(-3 160 130)">
+    <path d="M72 112 L238 112 L256 130 L238 148 L72 148Z" fill="#92400E" stroke="#451A03" stroke-width="2"/>
+    <text x="155" y="137" text-anchor="middle" fill="#FEF3C7" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="800">Baga</text>
+  </g>
+  <g transform="rotate(2 160 182)">
+    <path d="M62 164 L250 164 L268 182 L250 200 L62 200Z" fill="#B45309" stroke="#451A03" stroke-width="2"/>
+    <text x="160" y="189" text-anchor="middle" fill="#FEF3C7" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="800">Calangute</text>
+  </g>
+  <g transform="rotate(-2 160 236)">
+    <path d="M84 218 L244 218 L260 236 L244 254 L84 254Z" fill="#92400E" stroke="#451A03" stroke-width="2"/>
+    <text x="164" y="243" text-anchor="middle" fill="#FEF3C7" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="800">Anjuna</text>
+  </g>
+  <g transform="rotate(3 160 290)">
+    <path d="M68 272 L248 272 L264 290 L248 308 L68 308Z" fill="#78350F" stroke="#451A03" stroke-width="2"/>
+    <text x="160" y="297" text-anchor="middle" fill="#FEF3C7" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="800">Palolem</text>
+  </g>
+</svg>

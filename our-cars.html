@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Cars | The Car Castle – Goa</title>
+  <meta
+    name="description"
+    content="A premium fleet of 20+ self-drive cars in Goa. Compare hatchbacks, sedans, SUVs, and premium cars with The Car Castle."
+  />
+  <meta name="theme-color" content="#08294C" />
+  <link rel="canonical" href="https://thecarcastle.com/our-cars.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Our Cars | The Car Castle – Goa" />
+  <meta
+    property="og:description"
+    content="Explore 20+ self-drive cars in Goa — hatchbacks, sedans, SUVs, and luxury cars."
+  />
+  <meta property="og:url" content="https://thecarcastle.com/our-cars.html" />
+  <meta property="og:image" content="https://thecarcastle.com/assets/images/hero/hero-coastal-suv.webp" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/tokens.css?v=6" />
+  <link rel="stylesheet" href="css/base.css?v=6" />
+  <link rel="stylesheet" href="css/components.css?v=9" />
+  <link rel="stylesheet" href="css/sections.css?v=9" />
+  <link rel="stylesheet" href="css/our-cars.css?v=9" />
+  <link rel="stylesheet" href="css/responsive.css?v=6" />
+</head>
+<body class="page-our-cars">
+  <!-- =====================================================================
+       SECTION 01 – CLEAN WHITE HEADER
+       ===================================================================== -->
+  <header class="site-header site-header--light" id="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="The Car Castle Home">
+        <svg class="brand-logo__arc" viewBox="0 0 120 26" fill="none" aria-hidden="true">
+          <path
+            d="M8 21C24 9 48 4 74 7C92 9 106 14 114 20"
+            stroke="#B58F51"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+          <path
+            d="M34 15C44 9 62 7 79 10"
+            stroke="#B58F51"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            opacity="0.75"
+          />
+        </svg>
+        <span class="brand-logo__text">
+          <span class="brand-logo__the">THE</span>
+          <span class="brand-logo__name">CAR CASTLE</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="our-cars.html" class="nav-link is-active">Our Cars</a></li>
+          <li><a href="index.html#goa-drives" class="nav-link">Goa Drives</a></li>
+          <li><a href="index.html#why-us" class="nav-link">Why Us</a></li>
+          <li><a href="index.html#testimonials" class="nav-link">Testimonials</a></li>
+          <li><a href="#faq" class="nav-link" data-open-faq>FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn--editorial-dark btn--sm" data-open-vehicle-booking>
+          <span>Book Now</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+
+        <button
+          type="button"
+          class="mobile-menu-toggle"
+          id="mobile-menu-toggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer__backdrop" data-close-drawer></div>
+    <div class="mobile-drawer__panel" role="dialog" aria-label="Mobile Navigation">
+      <div class="mobile-drawer__top">
+        <span class="brand-logo__name">THE CAR CASTLE</span>
+        <button type="button" class="mobile-drawer__close" data-close-drawer aria-label="Close menu">&times;</button>
+      </div>
+      <ul class="mobile-nav-list">
+        <li><a href="index.html" class="mobile-nav-link" data-close-drawer>Home</a></li>
+        <li><a href="our-cars.html" class="mobile-nav-link" data-close-drawer>Our Cars</a></li>
+        <li><a href="index.html#goa-drives" class="mobile-nav-link" data-close-drawer>Goa Drives</a></li>
+        <li><a href="index.html#why-us" class="mobile-nav-link" data-close-drawer>Why Us</a></li>
+        <li><a href="index.html#testimonials" class="mobile-nav-link" data-close-drawer>Testimonials</a></li>
+        <li><a href="#faq" class="mobile-nav-link" data-open-faq data-close-drawer>FAQ</a></li>
+      </ul>
+      <button type="button" class="btn btn--lime btn--full" data-open-vehicle-booking data-close-drawer>
+        Book Now &rarr;
+      </button>
+    </div>
+  </div>
+
+  <main>
+    <!-- ===================================================================
+         SECTION 02 – EDITORIAL COASTAL HERO BANNER
+         =================================================================== -->
+    <section class="cars-hero">
+      <div class="cars-hero__bg">
+        <img
+          src="assets/images/destinations/spot-baga.webp"
+          alt="Scenic palm-lined Goa coastline"
+          class="cars-hero__bg-img"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <div class="cars-hero__overlay" aria-hidden="true"></div>
+      </div>
+
+      <div class="container cars-hero__content">
+        <div class="cars-hero__text">
+          <p class="cars-hero__kicker">OUR FLEET</p>
+          <h1 class="cars-hero__title">Our Cars</h1>
+          <p class="cars-hero__subtitle">
+            From compact cars to premium SUVs &ndash; we've got the perfect wheels for your Goa adventure.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 03 – BOOKING BAR & CATEGORY FILTERS
+         =================================================================== -->
+    <section class="our-fleet-section" id="our-fleet">
+      <div class="container">
+        <!-- Single Horizontal Booking Bar -->
+        <div class="search-summary-card editorial-booking-bar" id="active-trip-banner">
+          <div class="search-summary-card__details" id="active-trip-details"></div>
+          <button type="button" class="btn btn--editorial-dark btn--sm" id="change-dates-btn">Change Dates</button>
+
+          <form id="inline-date-editor" class="inline-date-editor" hidden style="width:100%;display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.75rem;align-items:end;padding-top:0.85rem;border-top:1px solid rgba(23,38,41,0.1);">
+            <div class="form-group">
+              <label for="inline-pickup">Pick-up Date</label>
+              <input type="date" id="inline-pickup" required />
+            </div>
+            <div class="form-group">
+              <label for="inline-dropoff">Drop-off Date</label>
+              <input type="date" id="inline-dropoff" required />
+            </div>
+            <div class="form-group">
+              <label for="inline-location">Pick-up Location</label>
+              <select id="inline-location" required></select>
+            </div>
+            <div style="display:flex;gap:0.5rem;">
+              <button type="submit" class="btn btn--editorial-dark btn--sm" style="flex:1;">Apply</button>
+              <button type="button" class="btn btn--outline-navy btn--sm" id="cancel-dates-btn">Cancel</button>
+            </div>
+            <p id="inline-date-error" style="grid-column:1/-1;color:#B91C1C;font-size:0.82rem;font-weight:600;margin:0;"></p>
+          </form>
+        </div>
+
+        <!-- Compact Category Filter Tabs -->
+        <div class="category-bar" role="tablist" aria-label="Vehicle Categories" id="category-filter-bar">
+          <button type="button" class="category-tab is-active" role="tab" aria-selected="true" data-category="all">
+            <span>All Cars</span>
+          </button>
+          <button type="button" class="category-tab" role="tab" aria-selected="false" data-category="hatchbacks">
+            <span>Hatchbacks</span>
+          </button>
+          <button type="button" class="category-tab" role="tab" aria-selected="false" data-category="sedans">
+            <span>Sedans</span>
+          </button>
+          <button type="button" class="category-tab" role="tab" aria-selected="false" data-category="suvs">
+            <span>SUVs</span>
+          </button>
+          <button type="button" class="category-tab" role="tab" aria-selected="false" data-category="premium">
+            <span>Premium Cars</span>
+          </button>
+        </div>
+
+        <!-- 3-Column Vehicle Grid -->
+        <div class="fleet-20-grid" id="fleet-20-grid" aria-live="polite">
+          <!-- Vehicle cards rendered dynamically from backend / js/vehicles.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 05 – WHY CHOOSE US (HORIZONTAL STRIP)
+         =================================================================== -->
+    <section class="why-strip-section" id="why-us-fleet">
+      <svg class="palm-watermark palm-watermark--right" viewBox="0 0 220 340" fill="none" aria-hidden="true">
+        <path d="M196 335 C176 240, 152 175, 120 118" stroke="#08294C" stroke-width="10" stroke-linecap="round" />
+        <path d="M120 118 C150 88, 186 84, 212 98 C182 98, 150 104, 120 118Z" fill="#08294C" />
+        <path d="M120 118 C142 72, 172 52, 200 48 C168 66, 142 88, 120 118Z" fill="#08294C" />
+        <path d="M120 118 C112 68, 86 38, 46 32 C78 52, 100 82, 120 118Z" fill="#08294C" />
+      </svg>
+
+      <div class="container why-strip-grid">
+        <div class="why-strip-left">
+          <span class="eyebrow-lined eyebrow-lined--left">WHY CHOOSE US</span>
+          <h2 class="why-strip-heading">
+            Your Trusted<br />
+            Car Rental <span class="font-script">Partner</span>
+          </h2>
+        </div>
+
+        <div class="why-strip-benefits">
+          <div class="why-benefit">
+            <span class="why-benefit__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3Z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </span>
+            <span class="why-benefit__label">Well-Maintained<br />Fleet</span>
+          </div>
+
+          <div class="why-benefit">
+            <span class="why-benefit__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M4 13a8 8 0 0 1 16 0" />
+                <rect x="3" y="13" width="3.5" height="5" rx="1.5" />
+                <rect x="17.5" y="13" width="3.5" height="5" rx="1.5" />
+                <path d="M19 18v1a2 2 0 0 1-2 2h-4" />
+              </svg>
+            </span>
+            <span class="why-benefit__label">24/7 Support</span>
+          </div>
+
+          <div class="why-benefit">
+            <span class="why-benefit__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7">
+                <rect x="3" y="4" width="18" height="17" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4" />
+              </svg>
+            </span>
+            <span class="why-benefit__label">Easy Booking</span>
+          </div>
+
+          <div class="why-benefit">
+            <span class="why-benefit__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M7 11l4-4a2.5 2.5 0 0 1 3.5 0L17 9.5M4 13l4.5 4.5a2 2 0 0 0 2.8 0L17 12" />
+                <path d="M3 9l4-4 3 3M21 9l-4-4-3 3" />
+              </svg>
+            </span>
+            <span class="why-benefit__label">Flexible Rental Plans</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 06 – FINAL BOOKING CTA (WIDE ROUNDED BANNER)
+         =================================================================== -->
+    <section class="rounded-cta-section" aria-label="Book Your Dream Ride">
+      <div class="container">
+        <div class="rounded-cta-banner">
+          <img
+            src="assets/images/banners/twilight-road.webp"
+            alt="Goa coastal road with beach scenery"
+            class="rounded-cta-banner__bg"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="rounded-cta-banner__overlay" aria-hidden="true"></div>
+
+          <div class="rounded-cta-banner__content">
+            <div>
+              <h2 class="rounded-cta-banner__title">Ready to Hit the Roads of Goa?</h2>
+              <p class="rounded-cta-banner__subtitle">
+                Book your dream ride today with The Car Castle!
+              </p>
+            </div>
+            <button type="button" class="btn btn--lime btn--lg" data-open-vehicle-booking>
+              <span>Book Now</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       SECTION 07 – FOOTER (IDENTICAL TO HOMEPAGE)
+       ===================================================================== -->
+  <footer class="site-footer" id="footer">
+    <div class="site-footer__wave" aria-hidden="true">
+      <svg viewBox="0 0 1440 42" preserveAspectRatio="none">
+        <path d="M0,28 Q360,-10 720,24 T1440,14 L1440,42 L0,42 Z" fill="#051B34" />
+      </svg>
+    </div>
+
+    <div class="container">
+      <div class="footer-main">
+        <a href="index.html" class="brand-logo" aria-label="The Car Castle">
+          <svg class="brand-logo__arc" viewBox="0 0 120 26" fill="none" aria-hidden="true">
+            <path d="M8 21C24 9 48 4 74 7C92 9 106 14 114 20" stroke="#D5F52F" stroke-width="2.6" stroke-linecap="round" />
+          </svg>
+          <span class="brand-logo__text">
+            <span class="brand-logo__the">THE</span>
+            <span class="brand-logo__name">CAR CASTLE</span>
+          </span>
+        </a>
+
+        <nav class="footer-nav" aria-label="Footer Navigation">
+          <a href="index.html">Home</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="our-cars.html">Our Cars</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="index.html#goa-drives">Goa Drives</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="index.html#why-us">Why Us</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="index.html#testimonials">Testimonials</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="#faq" data-open-faq>FAQ</a>
+        </nav>
+
+        <div class="footer-socials" aria-label="Social Media">
+          <a href="#footer" class="social-icon" data-social="instagram" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          <a href="#footer" class="social-icon" data-social="facebook" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z" />
+            </svg>
+          </a>
+          <a href="#footer" class="social-icon" data-social="youtube" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8ZM10 15.2V8.8L15.5 12 10 15.2Z" />
+            </svg>
+          </a>
+          <a href="#footer" class="social-icon social-icon--lime" data-social="whatsapp" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.1c-.2.6-1.3 1.1-1.8 1.2-.5.1-1 .1-1.6-.1-.4-.1-.9-.3-1.6-.6-2.7-1.2-4.5-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 .9-2.2.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.4.2.5.7 1.8.8 1.9.1.1.1.3 0 .5-.1.2-.2.3-.3.5l-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1.2-.2.8-.9 1-1.2.2-.3.4-.2.7-.1.3.1 1.8.9 2.1 1 .3.2.5.2.6.4.1.2.1.8-.1 1.4Z" />
+            </svg>
+          </a>
+        </div>
+
+        <p class="footer-tagline font-script text-lime" id="footer-tagline">Drive Goa. Your Way.</p>
+      </div>
+
+      <div class="footer-contact-strip" id="footer-contact-strip">
+        <span><strong>Address:</strong> Verem, Reis Magos, Pin-403114, Goa, India</span>
+        <span><strong>Phone:</strong> <a href="tel:+918007837458">+91 8007837458</a> / <a href="tel:+917867286682">+91 7867286682</a></span>
+        <span><strong>Email:</strong> <a href="mailto:carcastle@gmail.com">carcastle@gmail.com</a></span>
+      </div>
+
+      <div class="footer-bottom">
+        <p id="footer-copyright">&copy; 2026 Car Castle. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="#footer" id="footer-privacy">Privacy Policy</a>
+          <span aria-hidden="true">|</span>
+          <a href="#footer" id="footer-terms">Terms &amp; Conditions</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Vehicle Details & WhatsApp Enquiry Modal -->
+  <div class="modal" id="vehicle-modal" aria-hidden="true" role="dialog" aria-labelledby="vehicle-modal-title">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog">
+      <button type="button" class="modal__close" data-close-modal aria-label="Close modal">&times;</button>
+      <span class="eyebrow-lined eyebrow-lined--left">VEHICLE DETAILS</span>
+      <h3 class="modal__title" id="vehicle-modal-title">Enquire for Your Goa Ride</h3>
+
+      <div class="vehicle-modal-preview" id="vehicle-modal-preview">
+        <img id="vm-img" src="assets/images/cars/hatchback.webp" alt="" />
+        <div>
+          <h4 id="vm-name">Select a Vehicle</h4>
+          <p id="vm-specs"></p>
+          <p id="vm-desc"></p>
+          <p id="vm-price" style="color:#08294C;font-weight:700;margin-top:0.25rem;"></p>
+        </div>
+      </div>
+
+      <form class="booking-form" id="vehicle-enquiry-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vm-vehicle-select">Vehicle</label>
+            <select id="vm-vehicle-select" required></select>
+          </div>
+          <div class="form-group">
+            <label for="vm-location">Pick-up Location</label>
+            <select id="vm-location" required></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vm-pickup">Pick-up Date</label>
+            <input type="date" id="vm-pickup" required />
+          </div>
+          <div class="form-group">
+            <label for="vm-dropoff">Drop-off Date</label>
+            <input type="date" id="vm-dropoff" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vm-customer-name">Your Name</label>
+            <input type="text" id="vm-customer-name" required placeholder="e.g. Rohan Sharma" />
+          </div>
+          <div class="form-group">
+            <label for="vm-customer-phone">WhatsApp / Phone</label>
+            <input type="tel" id="vm-customer-phone" required placeholder="+91 98XXX XXXXX" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vm-customer-email">Email (Optional)</label>
+            <input type="email" id="vm-customer-email" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="vm-customer-message">Message (Optional)</label>
+            <input type="text" id="vm-customer-message" placeholder="Trip notes or flight time..." />
+          </div>
+        </div>
+        <button type="submit" class="btn btn--lime btn--full">Enquire on WhatsApp &rarr;</button>
+        <p class="booking-form__feedback" id="vm-feedback" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- FAQ Modal -->
+  <div class="modal" id="faq-modal" aria-hidden="true" role="dialog" aria-labelledby="faq-modal-title">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog">
+      <button type="button" class="modal__close" data-close-modal aria-label="Close modal">&times;</button>
+      <span class="eyebrow-lined eyebrow-lined--left">FAQ</span>
+      <h3 class="modal__title" id="faq-modal-title">Frequently Asked Questions</h3>
+      <div class="faq-list" id="faq-list"></div>
+    </div>
+  </div>
+
+  <script src="js/config.js?v=9"></script>
+  <script src="js/data.js?v=9"></script>
+  <script src="js/vehicles.js?v=9"></script>
+  <script src="js/booking.js?v=9"></script>
+  <script src="js/components.js?v=9"></script>
+  <script src="js/our-cars.js?v=9"></script>
+  <script src="js/main.js?v=9"></script>
+</body>
+</html>

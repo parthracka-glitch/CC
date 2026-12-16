@@ -1,0 +1,677 @@
+/* ==========================================================================
+   Reusable Components — The Car Castle, Goa
+   ========================================================================== */
+
+/* Brand Logo */
+.brand-logo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  color: var(--color-white);
+  line-height: 1;
+  user-select: none;
+}
+
+.brand-logo__arc {
+  width: 82px;
+  height: 17px;
+  display: block;
+  margin-bottom: -2px;
+}
+
+.brand-logo__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.brand-logo__the {
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  opacity: 0.92;
+}
+
+.brand-logo__name {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.brand-logo__img {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.site-header:not(.site-header--light) .brand-logo__img,
+.site-footer .brand-logo__img {
+  background-color: #FFFFFF;
+  padding: 4px 10px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(5, 27, 52, 0.22);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1.55rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  transition: transform var(--transition-fast), background-color var(--transition-fast),
+    box-shadow var(--transition-fast), border-color var(--transition-fast);
+  white-space: nowrap;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn--sm {
+  padding: 0.55rem 1.25rem;
+  font-size: 0.82rem;
+}
+
+.btn--lg {
+  padding: 0.95rem 2.1rem;
+  font-size: 0.95rem;
+}
+
+.btn--full {
+  width: 100%;
+}
+
+.btn--lime {
+  background-color: var(--color-lime);
+  color: var(--color-navy);
+  box-shadow: 0 8px 20px rgba(213, 245, 47, 0.28);
+}
+
+.btn--lime:hover {
+  background-color: var(--color-lime-hover);
+  box-shadow: 0 12px 26px rgba(213, 245, 47, 0.36);
+}
+
+.btn--navy {
+  background-color: var(--color-navy);
+  color: var(--color-white);
+  box-shadow: 0 8px 20px rgba(8, 41, 76, 0.22);
+}
+
+.btn--navy:hover {
+  background-color: var(--color-navy-soft);
+}
+
+.btn--outline-light {
+  background-color: rgba(8, 41, 76, 0.35);
+  color: var(--color-white);
+  border: 1.5px solid rgba(213, 245, 47, 0.7);
+  backdrop-filter: blur(4px);
+}
+
+.btn--outline-light:hover {
+  background-color: rgba(213, 245, 47, 0.14);
+  border-color: var(--color-lime);
+}
+
+.btn--outline-navy {
+  background-color: transparent;
+  color: var(--color-navy);
+  border: 1.5px solid var(--color-navy);
+}
+
+.btn--outline-navy:hover {
+  background-color: var(--color-navy);
+  color: var(--color-white);
+}
+
+/* Search Validation Message */
+.search-validation-msg {
+  margin-top: 0.6rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #B91C1C;
+  min-height: 1.25em;
+}
+
+/* Detailed Car Card Specs (Our Cars Page) */
+.car-card__specs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.4rem;
+}
+
+.car-card__models {
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.car-card__estimate {
+  font-size: 0.84rem;
+  color: var(--color-navy);
+  background-color: rgba(213, 245, 47, 0.28);
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.85rem;
+}
+
+.car-card__footer--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+}
+
+/* Video Play Button */
+.btn-video {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: opacity var(--transition-fast);
+}
+
+.btn-video:hover {
+  opacity: 0.88;
+}
+
+.btn-video__circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 2px;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.btn-video:hover .btn-video__circle {
+  transform: scale(1.06);
+  border-color: var(--color-lime);
+  color: var(--color-lime);
+}
+
+/* Circular Arrow Action Button (on Car Cards) */
+.circle-arrow-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--color-lime);
+  color: var(--color-navy);
+  border: 1.5px solid var(--color-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: transform var(--transition-fast), background-color var(--transition-fast);
+}
+
+.circle-arrow-btn:hover {
+  transform: translateX(2px) scale(1.06);
+  background-color: var(--color-lime-hover);
+}
+
+/* Floating Search Bar */
+.search-bar {
+  background-color: var(--color-surface);
+  border-radius: 22px;
+  box-shadow: var(--shadow-search);
+  border: 1px solid rgba(8, 41, 76, 0.08);
+  padding: 0.72rem 0.85rem 0.72rem 1.4rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: 0.65rem;
+  transition: transform var(--transition-med), box-shadow var(--transition-med);
+}
+
+.search-bar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 50px rgba(8, 41, 76, 0.2);
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-right: 0.75rem;
+  position: relative;
+}
+
+.search-field:not(:last-of-type)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 18%;
+  height: 64%;
+  width: 1px;
+  background-color: var(--color-border-light);
+}
+
+.search-field__icon {
+  color: var(--color-navy);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.search-field__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.search-field__label {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-navy);
+  line-height: 1.2;
+}
+
+.search-field__input,
+.search-field__select {
+  border: none;
+  background: transparent;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  padding: 0.15rem 0 0;
+  width: 100%;
+  cursor: pointer;
+  outline: none;
+}
+
+.search-bar__submit {
+  padding: 0.95rem 1.85rem;
+  font-size: 0.92rem;
+}
+
+/* Car Category Cards */
+.car-card {
+  background-color: var(--color-surface);
+  border-radius: 16px;
+  border: 1px solid var(--color-border-card);
+  box-shadow: var(--shadow-card);
+  padding: 1.15rem 1.25rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform var(--transition-med), box-shadow var(--transition-med), border-color var(--transition-med);
+}
+
+.car-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: rgba(8, 41, 76, 0.16);
+}
+
+.car-card--clickable {
+  cursor: pointer;
+}
+
+.car-card.is-highlighted {
+  border-color: var(--color-navy);
+  box-shadow: 0 0 0 2px var(--color-lime), var(--shadow-card-hover);
+}
+
+.car-card__media {
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.65rem;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.car-card__media img {
+  max-height: 100%;
+  width: 100%;
+  object-fit: contain;
+  transition: transform var(--transition-med);
+}
+
+.car-card:hover .car-card__media img {
+  transform: scale(1.04);
+}
+
+.car-card__title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-navy);
+  margin-bottom: 0.2rem;
+}
+
+.car-card__tagline {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  margin-bottom: 1.15rem;
+  min-height: 1.3em;
+}
+
+.car-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.car-card__price {
+  font-size: 0.88rem;
+  color: var(--color-text-secondary);
+}
+
+.car-card__price strong {
+  color: var(--color-navy);
+  font-weight: 800;
+}
+
+/* Polaroid Frames */
+.polaroid {
+  background-color: var(--color-white);
+  padding: 9px 9px 24px;
+  border-radius: 4px;
+  box-shadow: var(--shadow-polaroid);
+  border: 1px solid rgba(8, 41, 76, 0.06);
+}
+
+.polaroid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+/* Testimonial Cards */
+.testimonial-card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border-card);
+  box-shadow: var(--shadow-card);
+  padding: 1.35rem 1.45rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  transition: transform var(--transition-fast);
+}
+
+.testimonial-card:hover {
+  transform: translateY(-3px);
+}
+
+.testimonial-card__avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--color-white);
+  box-shadow: 0 4px 10px rgba(8, 41, 76, 0.14);
+}
+
+.testimonial-card__quote {
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--color-text-primary);
+  margin-bottom: 0.65rem;
+}
+
+.testimonial-card__author {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-navy);
+  margin-bottom: 0.2rem;
+}
+
+.testimonial-card__stars {
+  color: var(--color-star);
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+}
+
+/* Modals */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-fast), visibility var(--transition-fast);
+}
+
+.modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 27, 52, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.modal__dialog {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-modal);
+  padding: 2rem;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: translateY(12px);
+  transition: transform var(--transition-med);
+}
+
+.modal.is-open .modal__dialog {
+  transform: translateY(0);
+}
+
+.modal__dialog--wide {
+  max-width: 700px;
+}
+
+.modal__close {
+  position: absolute;
+  top: 1rem;
+  right: 1.15rem;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
+}
+
+.modal__close:hover {
+  color: var(--color-navy);
+}
+
+.modal__title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-navy);
+  margin: 0.5rem 0 0.35rem;
+}
+
+.modal__subtitle {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin-bottom: 1.35rem;
+}
+
+/* Booking Form inside Modal */
+.booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-group label {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.form-group input,
+.form-group select {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(8, 41, 76, 0.18);
+  background-color: var(--color-white);
+  font-size: 0.88rem;
+  color: var(--color-navy);
+}
+
+.booking-form__feedback {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #166534;
+  text-align: center;
+  min-height: 1.2em;
+}
+
+/* Video Preview Modal */
+.video-placeholder {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  margin-top: 1rem;
+}
+
+.video-placeholder img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-placeholder__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 27, 52, 0.25), rgba(5, 27, 52, 0.82));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  padding: 1.75rem;
+  gap: 1rem;
+  color: var(--color-white);
+}
+
+/* Destinations & FAQ Lists */
+.destinations-list {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.destination-item {
+  background: var(--color-white);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.1rem;
+}
+
+.destination-item__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.destination-item__head strong {
+  font-family: var(--font-display);
+  color: var(--color-navy);
+}
+
+.destination-item__badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--color-lime);
+  color: var(--color-navy);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+}
+
+.destination-item p {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.faq-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.faq-list details {
+  background: var(--color-white);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+}
+
+.faq-list summary {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--color-navy);
+  cursor: pointer;
+}
+
+.faq-list p {
+  margin-top: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
+}
