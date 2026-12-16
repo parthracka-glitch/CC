@@ -42,8 +42,9 @@
 }
 
 .brand-logo__img {
-  height: 44px;
-  width: auto;
+  height: 46px !important;
+  max-height: 46px;
+  width: auto !important;
   object-fit: contain;
   display: block;
 }

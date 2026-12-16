@@ -200,7 +200,7 @@
 
     if (config.brand?.logoImage) {
       document.querySelectorAll(".brand-logo").forEach((logoEl) => {
-        logoEl.innerHTML = `<img src="${escapeHTML(config.brand.logoImage)}" alt="${escapeHTML(config.brand.name)}" class="brand-logo__img" />`;
+        logoEl.innerHTML = `<img src="${escapeHTML(config.brand.logoImage)}" alt="${escapeHTML(config.brand.name)}" class="brand-logo__img" width="52" height="46" style="height:46px;width:auto;object-fit:contain;" />`;
       });
     }
 
