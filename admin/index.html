@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/admin.css?v=2" />
+  <link rel="stylesheet" href="css/admin.css?v=3" />
 </head>
 <body>
   <div class="adm-shell">
@@ -118,17 +118,17 @@
              VIEW 1: DASHBOARD
              =============================================================== -->
         <section id="view-dashboard">
-          <div class="adm-page-head">
+          <div class="adm-page-head adm-dash-head">
             <div>
-              <p style="font-size:0.86rem;color:#64748B;">Welcome back,</p>
-              <h1>Owner!</h1>
+              <h1 class="adm-dash-title">Welcome Back, Owner</h1>
+              <p class="adm-dash-subtitle">Here's what's happening with your rental business.</p>
             </div>
-            <div class="adm-live-link" id="adm-current-date"></div>
+            <div class="adm-date-pill" id="adm-current-date"></div>
           </div>
 
           <!-- 3 Summary Cards: Total Cars, Active Cars, Total Enquiries -->
           <div class="adm-summary-grid-3">
-            <div class="adm-stat-card" data-jump-view="cars">
+            <div class="adm-stat-card" data-jump-view="cars" role="button" tabindex="0">
               <div class="adm-stat-left">
                 <span class="adm-stat-icon adm-stat-icon--blue">
                   <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
@@ -143,10 +143,10 @@
                   <p class="adm-stat-label">Total Cars</p>
                 </div>
               </div>
-              <span aria-hidden="true">&rarr;</span>
+              <span class="adm-stat-arrow" aria-hidden="true">&rarr;</span>
             </div>
 
-            <div class="adm-stat-card" data-jump-view="cars">
+            <div class="adm-stat-card" data-jump-view="cars" role="button" tabindex="0">
               <div class="adm-stat-left">
                 <span class="adm-stat-icon adm-stat-icon--green">
                   <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
@@ -159,10 +159,10 @@
                   <p class="adm-stat-label">Active Cars</p>
                 </div>
               </div>
-              <span aria-hidden="true">&rarr;</span>
+              <span class="adm-stat-arrow" aria-hidden="true">&rarr;</span>
             </div>
 
-            <div class="adm-stat-card" data-jump-view="enquiries">
+            <div class="adm-stat-card" data-jump-view="enquiries" role="button" tabindex="0">
               <div class="adm-stat-left">
                 <span class="adm-stat-icon adm-stat-icon--indigo">
                   <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
@@ -174,7 +174,7 @@
                   <p class="adm-stat-label">Total Enquiries</p>
                 </div>
               </div>
-              <span aria-hidden="true">&rarr;</span>
+              <span class="adm-stat-arrow" aria-hidden="true">&rarr;</span>
             </div>
           </div>
 
@@ -183,7 +183,10 @@
             <div class="adm-panel">
               <div class="adm-panel__head">
                 <h2 class="adm-panel__title">Recently Added Cars</h2>
-                <button type="button" class="adm-link-btn" data-jump-view="cars">View All Cars &rarr;</button>
+                <div class="adm-panel__actions">
+                  <button type="button" class="adm-link-btn" data-jump-view="cars">View All Cars &rarr;</button>
+                  <button type="button" class="adm-btn adm-btn--primary adm-btn--sm" data-open-add-car>+ Add New Car</button>
+                </div>
               </div>
               <div class="adm-dash-cars-3" id="dash-recent-cars"></div>
             </div>
@@ -191,7 +194,7 @@
             <div class="adm-panel">
               <div class="adm-panel__head">
                 <h2 class="adm-panel__title">Recent Enquiries</h2>
-                <button type="button" class="adm-link-btn" data-jump-view="enquiries">View All &rarr;</button>
+                <button type="button" class="adm-link-btn" data-jump-view="enquiries">View All Enquiries &rarr;</button>
               </div>
               <div class="adm-recent-list" id="dash-recent-enquiries"></div>
             </div>
@@ -465,6 +468,6 @@
     </div>
   </div>
 
-  <script src="js/admin.js?v=2"></script>
+  <script src="js/admin.js?v=3"></script>
 </body>
 </html>

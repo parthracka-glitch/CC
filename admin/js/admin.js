@@ -94,7 +94,20 @@
     if (!container) return;
     const recent = [...allVehicles].slice(-3).reverse();
     if (recent.length === 0) {
-      container.innerHTML = `<p style="grid-column:1/-1;color:#64748B;font-size:0.86rem;">No cars added yet.</p>`;
+      container.innerHTML = `
+        <div class="adm-empty-state">
+          <span class="adm-empty-state__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13" />
+              <rect x="3" y="13" width="18" height="5" rx="2" />
+              <circle cx="7" cy="18" r="1.5" />
+              <circle cx="17" cy="18" r="1.5" />
+            </svg>
+          </span>
+          <p class="adm-empty-state__title">No cars added yet</p>
+          <p class="adm-empty-state__text">No cars added yet. Start by adding your first vehicle.</p>
+          <button type="button" class="adm-btn adm-btn--primary adm-btn--sm" data-open-add-car style="margin-top:0.35rem;">+ Add Your First Car</button>
+        </div>`;
       return;
     }
     container.innerHTML = recent
@@ -102,11 +115,14 @@
         (v) => `
       <div class="adm-mini-car">
         <img src="/${escapeHTML(v.image.replace(/^\//, ""))}" alt="${escapeHTML(v.name)}" onerror="this.onerror=null;this.src='/assets/images/cars/suv.webp';" />
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.35rem;">
-          <strong style="font-size:0.84rem;color:#0B3154;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(v.name)}</strong>
+        <div class="adm-mini-car__top">
+          <strong class="adm-mini-car__name">${escapeHTML(v.name)}</strong>
           <span class="status-pill ${v.available ? "status-pill--active" : "status-pill--inactive"}">${v.available ? "Active" : "Inactive"}</span>
         </div>
-        <p style="font-size:0.82rem;font-weight:700;color:#168BCB;margin-top:0.25rem;">₹${Number(v.dailyPrice).toLocaleString("en-IN")} / day</p>
+        <div class="adm-mini-car__bottom">
+          <span class="adm-mini-car__price">₹${Number(v.dailyPrice).toLocaleString("en-IN")} / day</span>
+          <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-edit-car="${v.id}">Edit</button>
+        </div>
       </div>`
       )
       .join("");
@@ -206,7 +222,7 @@
     document.getElementById("enq-prev-page").disabled = pg.page <= 1;
     document.getElementById("enq-next-page").disabled = pg.page >= pg.totalPages;
 
-    renderDashboardRecentEnquiries(allEnquiries.slice(0, 4));
+    renderDashboardRecentEnquiries(allEnquiries.slice(0, 5));
     renderAllEnquiriesTable(allEnquiries);
   }
 
@@ -214,25 +230,46 @@
     const list = document.getElementById("dash-recent-enquiries");
     if (!list) return;
     if (rows.length === 0) {
-      list.innerHTML = `<p style="color:#64748B;font-size:0.86rem;">No customer enquiries yet. Enquiries submitted on the website will appear here.</p>`;
+      list.innerHTML = `
+        <div class="adm-empty-state">
+          <span class="adm-empty-state__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+            </svg>
+          </span>
+          <p class="adm-empty-state__title">No enquiries received yet</p>
+          <p class="adm-empty-state__text">Customer booking and WhatsApp enquiries from the public website will appear here.</p>
+        </div>`;
       return;
     }
     list.innerHTML = rows
-      .map(
-        (e) => `
-      <div class="adm-recent-item" data-jump-view="enquiries">
-        <div style="display:flex;align-items:center;gap:0.7rem;min-width:0;">
-          <span style="width:30px;height:30px;border-radius:50%;background:rgba(22,163,106,0.14);color:#16A36A;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Z"/></svg>
+      .map((e) => {
+        const cleanPhone = String(e.phone || "").replace(/\D/g, "");
+        const waDigits = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+        const waMsg = encodeURIComponent(
+          `Hello ${e.customerName}, thank you for enquiring with The Car Castle Goa regarding ${e.preferredCar}.`
+        );
+        return `
+      <div class="adm-recent-item">
+        <div class="adm-recent-item__main">
+          <span class="adm-recent-item__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
           </span>
           <div style="min-width:0;">
-            <strong style="font-size:0.86rem;color:#0B3154;display:block;">${escapeHTML(e.customerName)}</strong>
-            <span style="font-size:0.78rem;color:#64748B;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(e.preferredCar)} ${e.message ? "· " + escapeHTML(e.message) : ""}</span>
+            <strong class="adm-recent-item__name">${escapeHTML(e.customerName)}</strong>
+            <span class="adm-recent-item__meta">${escapeHTML(e.phone || "—")}</span>
+            <span class="adm-recent-item__meta">${escapeHTML(e.preferredCar || "General Enquiry")}</span>
           </div>
         </div>
-        <span style="font-size:0.74rem;color:#64748B;white-space:nowrap;">${formatDisplayDate(e.createdAt)}</span>
-      </div>`
-      )
+        <div class="adm-recent-item__actions">
+          <span class="adm-recent-item__date">${formatDisplayDate(e.createdAt)}</span>
+          <a href="https://wa.me/${waDigits}?text=${waMsg}" target="_blank" rel="noopener" class="adm-btn adm-btn--success adm-btn--sm">WhatsApp</a>
+        </div>
+      </div>`;
+      })
       .join("");
   }
 
@@ -417,6 +454,16 @@
 
     // Cars CRUD
     document.getElementById("add-car-btn")?.addEventListener("click", () => openCarModal(null));
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("[data-open-add-car]")) {
+        openCarModal(null);
+      }
+      const dashEdit = e.target.closest("#dash-recent-cars [data-edit-car]");
+      if (dashEdit) {
+        const car = allVehicles.find((v) => String(v.id) === String(dashEdit.getAttribute("data-edit-car")));
+        if (car) openCarModal(car);
+      }
+    });
     document.querySelectorAll("[data-close-car-modal]").forEach((el) => {
       el.addEventListener("click", () => document.getElementById("car-modal")?.classList.remove("is-open"));
     });
