@@ -236,9 +236,11 @@
       });
     }
 
-    const contactHint = document.getElementById("booking-contact-hint");
-    if (contactHint && config.contact) {
-      contactHint.textContent = `Admin WhatsApp: ${config.contact.whatsappNumber}`;
+    const faqWa = document.getElementById("faq-whatsapp-link");
+    if (faqWa && config.contact?.whatsappDigits) {
+      faqWa.href = `https://wa.me/${config.contact.whatsappDigits}?text=${encodeURIComponent(
+        "Hello The Car Castle Goa! I have a question about renting a car."
+      )}`;
     }
   }
 
@@ -380,20 +382,68 @@
     renderGrid(activeRegion);
   }
 
+  function getFaqIconSVG(iconKey) {
+    const icons = {
+      doc: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>',
+      plane: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z"/></svg>',
+      shield: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg>',
+      rupee: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h11M6 9h11M9 4c3 0 5 2 5 5s-2 5-5 5H6l8 6"/></svg>',
+      calendar: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+      user: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+      clock: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      wrench: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-6.3 6.3a1.5 1.5 0 0 0 2.1 2.1l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.1-2.1 2.3-2.3Z"/></svg>'
+    };
+    return icons[iconKey] || icons.doc;
+  }
+
   function populateFaqsFromData() {
-    const container = document.getElementById("faq-list");
+    const accordion = document.getElementById("faq-accordion");
     const faqs = window.CAR_CASTLE_DATA?.faqs || [];
-    if (!container) return;
-    container.innerHTML = faqs
+    if (!accordion || faqs.length === 0) return;
+
+    accordion.innerHTML = faqs
       .map(
         (item, idx) => `
-        <details ${idx === 0 ? "open" : ""}>
-          <summary>${item.question}</summary>
-          <p>${item.answer}</p>
-        </details>
-      `
+        <article class="faq-item ${idx === 0 ? "is-open" : ""}">
+          <button
+            type="button"
+            class="faq-item__trigger"
+            aria-expanded="${idx === 0}"
+            data-faq-index="${idx}"
+          >
+            <span class="faq-item__icon" aria-hidden="true">${getFaqIconSVG(item.icon)}</span>
+            <span class="faq-item__question">${escapeHTML(item.question)}</span>
+            <span class="faq-item__toggle" aria-hidden="true">${idx === 0 ? "&minus;" : "+"}</span>
+          </button>
+          <div class="faq-item__panel">
+            <p class="faq-item__answer">${escapeHTML(item.answer)}</p>
+          </div>
+        </article>`
       )
       .join("");
+
+    // Single-open accordion behavior
+    accordion.addEventListener("click", (e) => {
+      const trigger = e.target.closest(".faq-item__trigger");
+      if (!trigger) return;
+      const item = trigger.closest(".faq-item");
+      const wasOpen = item.classList.contains("is-open");
+
+      accordion.querySelectorAll(".faq-item").forEach((el) => {
+        el.classList.remove("is-open");
+        const btn = el.querySelector(".faq-item__trigger");
+        const tog = el.querySelector(".faq-item__toggle");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+        if (tog) tog.innerHTML = "+";
+      });
+
+      if (!wasOpen) {
+        item.classList.add("is-open");
+        trigger.setAttribute("aria-expanded", "true");
+        const tog = item.querySelector(".faq-item__toggle");
+        if (tog) tog.innerHTML = "&minus;";
+      }
+    });
   }
 
   function openModal(modalId) {

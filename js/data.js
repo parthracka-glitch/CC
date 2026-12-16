@@ -304,20 +304,52 @@
 
     faqs: [
       {
+        icon: "doc",
         question: "What documents are needed for self-drive rental?",
-        answer: "[Placeholder: Specify valid Driving License, ID proof, and age requirements.]"
+        answer:
+          "You need a valid original Driving License (or International Driving Permit for foreign nationals) along with a valid government ID proof such as Aadhaar Card or Passport for verification."
       },
       {
+        icon: "plane",
         question: "Do you offer airport pickup & drop-off?",
-        answer: "[Placeholder: Specify Dabolim (GOI) and Mopa (GOX) delivery terms and timings.]"
+        answer:
+          "Yes, pickup and drop-off coordination is available for Dabolim Airport (GOI), Manohar International Airport (GOX) Mopa, and key Goa locations. Contact us on WhatsApp to confirm availability and delivery details for your flight."
       },
       {
+        icon: "shield",
         question: "Is there a refundable security deposit?",
-        answer: "[Placeholder: Specify exact refundable security deposit policy.]"
+        answer:
+          "Yes, a standard refundable security deposit applies at vehicle handover and is refunded upon safe return of the vehicle. Exact terms depend on the selected car category — reach out on WhatsApp for details."
       },
       {
+        icon: "rupee",
         question: "What is included in the rental price?",
-        answer: "[Placeholder: Specify fuel policy, kilometer limits, and insurance coverage.]"
+        answer:
+          "Your rental covers the vehicle for the agreed duration with transparent pricing and no hidden charges. Fuel, tolls, and any optional add-ons are communicated clearly before booking."
+      },
+      {
+        icon: "calendar",
+        question: "Can I cancel or modify my booking?",
+        answer:
+          "Yes, booking modifications or cancellations can be requested prior to your scheduled pickup. Please message our Goa team on WhatsApp with your booking details for assistance."
+      },
+      {
+        icon: "user",
+        question: "Is there a minimum age requirement?",
+        answer:
+          "Drivers must meet the legal minimum age and hold a valid full driving license. Specific age and license-vintage requirements may vary by vehicle category."
+      },
+      {
+        icon: "clock",
+        question: "Can I extend my rental duration?",
+        answer:
+          "Rental extensions are possible subject to vehicle availability. Simply contact our support team on WhatsApp before your scheduled drop-off time to confirm."
+      },
+      {
+        icon: "wrench",
+        question: "What happens in case of a vehicle breakdown?",
+        answer:
+          "Our 24x7 support team assists with roadside coordination and vehicle support across Goa so your trip stays smooth and stress-free."
       }
     ]
   };

@@ -1133,6 +1133,333 @@
 }
 
 /* --------------------------------------------------------------------------
+   6B. FAQ Section (Full-Width Two-Column Layout)
+   Palette: #0B3154 Navy, #168BCB Blue, #F58220 Orange, #F3F7FC Bg, #FFFFFF
+   -------------------------------------------------------------------------- */
+.faq-section {
+  position: relative;
+  background: linear-gradient(180deg, #F3F7FC 0%, #EAF2FA 100%);
+  padding-block: 4.25rem 4.5rem;
+  overflow: hidden;
+}
+
+.faq-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.faq-header {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 2.5rem;
+}
+
+.faq-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: rgba(22, 139, 203, 0.14);
+  color: #0B3154;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  margin-bottom: 0.75rem;
+}
+
+.faq-pill-badge svg {
+  color: #168BCB;
+}
+
+.faq-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+  font-weight: 800;
+  line-height: 1.12;
+  color: #0B3154;
+  margin-bottom: 0.55rem;
+}
+
+.faq-questions-accent {
+  font-size: 1.28em;
+  color: #F58220;
+  display: inline-block;
+  margin-left: 0.12rem;
+}
+
+.faq-subtitle {
+  font-size: 0.96rem;
+  color: #4A5F75;
+}
+
+.faq-layout {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+/* Left Column: Coastal Contact Card */
+.faq-contact-card {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  min-height: 410px;
+  background-color: #DCEAF8;
+  box-shadow: 0 14px 36px rgba(11, 49, 84, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 2.1rem 1.65rem;
+  text-align: center;
+}
+
+.faq-contact-card__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 66% bottom;
+}
+
+.faq-contact-card__fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(220, 236, 252, 0.96) 0%,
+    rgba(220, 236, 252, 0.88) 46%,
+    rgba(220, 236, 252, 0.08) 76%,
+    rgba(220, 236, 252, 0) 100%
+  );
+}
+
+.faq-contact-card__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.faq-contact-card__title {
+  font-size: 2.15rem;
+  line-height: 1.05;
+  color: #0B3154;
+  margin-bottom: 0.65rem;
+}
+
+.faq-contact-card__title svg {
+  display: block;
+  width: 170px;
+  height: 11px;
+  margin: 0.1rem auto 0;
+}
+
+.faq-contact-card__text {
+  font-size: 0.9rem;
+  color: #3E5266;
+  line-height: 1.5;
+  margin-bottom: 1.25rem;
+}
+
+.faq-whatsapp-btn {
+  background-color: #0B3154;
+  color: #FFFFFF;
+  padding: 0.72rem 1.35rem;
+  font-size: 0.86rem;
+  box-shadow: 0 10px 24px rgba(11, 49, 84, 0.24);
+}
+
+.faq-whatsapp-btn:hover {
+  background-color: #163C63;
+}
+
+.faq-whatsapp-btn__icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: #25D366;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Right Column: Accordion */
+.faq-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.faq-item {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(11, 49, 84, 0.08);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(11, 49, 84, 0.05);
+  overflow: hidden;
+  transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.faq-item.is-open {
+  border-color: rgba(22, 139, 203, 0.3);
+  box-shadow: 0 10px 26px rgba(11, 49, 84, 0.09);
+}
+
+.faq-item__trigger {
+  width: 100%;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.faq-item__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background-color: rgba(22, 139, 203, 0.12);
+  color: #0B3154;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.faq-item__question {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #0B3154;
+  line-height: 1.35;
+}
+
+.faq-item__toggle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: rgba(22, 139, 203, 0.1);
+  color: #0B3154;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.faq-item.is-open .faq-item__toggle {
+  background-color: #168BCB;
+  color: #FFFFFF;
+}
+
+.faq-item__panel {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 260ms var(--ease-out);
+}
+
+.faq-item.is-open .faq-item__panel {
+  max-height: 220px;
+}
+
+.faq-item__answer {
+  padding: 0 1.25rem 1.1rem 4.3rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #4A5F75;
+}
+
+/* Bottom Trust Bar */
+.faq-trust-bar {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(11, 49, 84, 0.1);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.faq-trust-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  position: relative;
+}
+
+.faq-trust-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 15%;
+  height: 70%;
+  width: 1px;
+  background-color: rgba(11, 49, 84, 0.14);
+}
+
+.faq-trust-item__icon {
+  color: #0B3154;
+  display: inline-flex;
+}
+
+.faq-trust-item strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0B3154;
+}
+
+.faq-trust-item span {
+  font-size: 0.78rem;
+  color: #5A6B7C;
+}
+
+@media (max-width: 1024px) {
+  .faq-layout {
+    grid-template-columns: 310px 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .faq-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .faq-contact-card {
+    min-height: 360px;
+  }
+
+  .faq-trust-bar {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .faq-trust-item {
+    justify-content: flex-start;
+  }
+
+  .faq-trust-item::after {
+    display: none;
+  }
+
+  .faq-item__answer {
+    padding-left: 1.25rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
    7. Bottom CTA Banner
    -------------------------------------------------------------------------- */
 .cta-banner {

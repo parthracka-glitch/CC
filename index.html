@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="css/tokens.css?v=7" />
   <link rel="stylesheet" href="css/base.css?v=7" />
   <link rel="stylesheet" href="css/components.css?v=9" />
-  <link rel="stylesheet" href="css/sections.css?v=7" />
+  <link rel="stylesheet" href="css/sections.css?v=10" />
   <link rel="stylesheet" href="css/goa-drives-modal.css?v=7" />
   <link rel="stylesheet" href="css/responsive.css?v=7" />
 </head>
@@ -52,7 +52,7 @@
           <li><a href="#goa-drives" class="nav-link">Goa Drives</a></li>
           <li><a href="#why-us" class="nav-link">Why Us</a></li>
           <li><a href="#testimonials" class="nav-link">Testimonials</a></li>
-          <li><a href="#faq" class="nav-link" data-open-faq>FAQ</a></li>
+          <li><a href="#faq" class="nav-link">FAQ</a></li>
         </ul>
       </nav>
 
@@ -92,7 +92,7 @@
         <li><a href="#goa-drives" class="mobile-nav-link" data-close-drawer>Goa Drives</a></li>
         <li><a href="#why-us" class="mobile-nav-link" data-close-drawer>Why Us</a></li>
         <li><a href="#testimonials" class="mobile-nav-link" data-close-drawer>Testimonials</a></li>
-        <li><a href="#faq" class="mobile-nav-link" data-open-faq data-close-drawer>FAQ</a></li>
+        <li><a href="#faq" class="mobile-nav-link" data-close-drawer>FAQ</a></li>
       </ul>
       <button type="button" class="btn btn--lime btn--full" data-open-booking data-close-drawer>
         Book Now &rarr;
@@ -570,6 +570,133 @@
     </section>
 
     <!-- ===================================================================
+         FAQ SECTION (Full-Width Two-Column Layout)
+         =================================================================== -->
+    <section class="faq-section" id="faq">
+      <svg class="testimonials-palm testimonials-palm--left" viewBox="0 0 220 340" fill="none" aria-hidden="true">
+        <path d="M18 335 C38 240, 62 175, 94 118" stroke="#0B3154" stroke-width="10" stroke-linecap="round" />
+        <path d="M94 118 C64 88, 28 84, 4 98 C34 98, 66 104, 94 118Z" fill="#0B3154" />
+        <path d="M94 118 C72 72, 42 52, 14 48 C46 66, 72 88, 94 118Z" fill="#0B3154" />
+        <path d="M94 118 C102 68, 128 38, 168 32 C136 52, 114 82, 94 118Z" fill="#0B3154" />
+      </svg>
+      <svg class="testimonials-palm testimonials-palm--right" viewBox="0 0 220 340" fill="none" aria-hidden="true">
+        <path d="M196 335 C176 240, 152 175, 120 118" stroke="#0B3154" stroke-width="10" stroke-linecap="round" />
+        <path d="M120 118 C150 88, 186 84, 212 98 C182 98, 150 104, 120 118Z" fill="#0B3154" />
+        <path d="M120 118 C142 72, 172 52, 200 48 C168 66, 142 88, 120 118Z" fill="#0B3154" />
+        <path d="M120 118 C112 68, 86 38, 46 32 C78 52, 100 82, 120 118Z" fill="#0B3154" />
+      </svg>
+
+      <div class="container faq-inner">
+        <header class="faq-header">
+          <span class="faq-pill-badge">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2Z" />
+            </svg>
+            <span>FAQ</span>
+          </span>
+          <h2 class="faq-title">
+            Frequently Asked <span class="font-script faq-questions-accent">Questions</span>
+          </h2>
+          <p class="faq-subtitle">
+            Find quick answers to common queries about renting a car in Goa.
+          </p>
+        </header>
+
+        <div class="faq-layout">
+          <!-- Left Column: Contact Panel -->
+          <aside class="faq-contact-card">
+            <img
+              src="assets/images/hero/hero-coastal-suv.webp"
+              alt="Goa coastal drive with The Car Castle SUV"
+              class="faq-contact-card__bg"
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="faq-contact-card__fade" aria-hidden="true"></div>
+
+            <div class="faq-contact-card__content">
+              <h3 class="faq-contact-card__title font-script">
+                Still have questions?
+                <svg viewBox="0 0 180 12" fill="none" aria-hidden="true">
+                  <path d="M4 8C54 2 128 2 176 7" stroke="#F58220" stroke-width="3.2" stroke-linecap="round" />
+                </svg>
+              </h3>
+              <p class="faq-contact-card__text">
+                We're here to help you!<br />
+                Feel free to reach out to us.
+              </p>
+              <a
+                href="https://wa.me/918767286682?text=Hello%20The%20Car%20Castle%20Goa!%20I%20have%20a%20question%20about%20renting%20a%20car."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn faq-whatsapp-btn"
+                id="faq-whatsapp-link"
+              >
+                <span class="faq-whatsapp-btn__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                    <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.1c-.2.6-1.3 1.1-1.8 1.2-.5.1-1 .1-1.6-.1-.4-.1-.9-.3-1.6-.6-2.7-1.2-4.5-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 .9-2.2.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.4.2.5.7 1.8.8 1.9.1.1.1.3 0 .5-.1.2-.2.3-.3.5l-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1.2-.2.8-.9 1-1.2.2-.3.4-.2.7-.1.3.1 1.8.9 2.1 1 .3.2.5.2.6.4.1.2.1.8-.1 1.4Z" />
+                  </svg>
+                </span>
+                <span>Contact Us on WhatsApp &rsaquo;</span>
+              </a>
+            </div>
+          </aside>
+
+          <!-- Right Column: 8-Item Single-Open Accordion -->
+          <div class="faq-accordion" id="faq-accordion">
+            <!-- Rendered from js/data.js -->
+          </div>
+        </div>
+
+        <!-- Bottom Trust Strip -->
+        <div class="faq-trust-bar">
+          <div class="faq-trust-item">
+            <span class="faq-trust-item__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13" />
+                <rect x="3" y="13" width="18" height="5" rx="2" />
+                <circle cx="7" cy="18" r="1.5" />
+                <circle cx="17" cy="18" r="1.5" />
+              </svg>
+            </span>
+            <div>
+              <strong>Well-Maintained Cars</strong>
+              <span>Drive with confidence</span>
+            </div>
+          </div>
+
+          <div class="faq-trust-item">
+            <span class="faq-trust-item__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3Z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </span>
+            <div>
+              <strong>Transparent Pricing</strong>
+              <span>No hidden charges</span>
+            </div>
+          </div>
+
+          <div class="faq-trust-item">
+            <span class="faq-trust-item__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 13a8 8 0 0 1 16 0" />
+                <rect x="3" y="13" width="3.5" height="5" rx="1.5" />
+                <rect x="17.5" y="13" width="3.5" height="5" rx="1.5" />
+                <path d="M19 18v1a2 2 0 0 1-2 2h-4" />
+              </svg>
+            </span>
+            <div>
+              <strong>24&times;7 Support</strong>
+              <span>Always here to help</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
          BOTTOM CTA BANNER
          =================================================================== -->
     <section class="cta-banner" aria-label="Book Your Self-Drive Car">
@@ -629,7 +756,7 @@
           <span class="footer-sep" aria-hidden="true">|</span>
           <a href="#testimonials">Testimonials</a>
           <span class="footer-sep" aria-hidden="true">|</span>
-          <a href="#faq" data-open-faq>FAQ</a>
+          <a href="#faq">FAQ</a>
         </nav>
 
         <div class="footer-socials" aria-label="Social Media">
@@ -876,18 +1003,6 @@
     </div>
   </div>
 
-  <div class="modal" id="faq-modal" aria-hidden="true" role="dialog" aria-labelledby="faq-modal-title">
-    <div class="modal__backdrop" data-close-modal></div>
-    <div class="modal__dialog">
-      <button type="button" class="modal__close" data-close-modal aria-label="Close modal">&times;</button>
-      <span class="eyebrow-lined eyebrow-lined--left">FAQ</span>
-      <h3 class="modal__title" id="faq-modal-title">Frequently Asked Questions</h3>
-      <div class="faq-list" id="faq-list">
-        <!-- Dynamically rendered from js/data.js -->
-      </div>
-    </div>
-  </div>
-
   <!-- Floating WhatsApp & Call Quick-Access Buttons -->
   <div class="floating-contact-actions" aria-label="Quick Contact Actions">
     <a
@@ -915,10 +1030,10 @@
   </div>
 
   <!-- Scripts -->
-  <script src="js/config.js?v=8"></script>
-  <script src="js/data.js?v=8"></script>
-  <script src="js/booking.js?v=8"></script>
-  <script src="js/components.js?v=8"></script>
-  <script src="js/main.js?v=8"></script>
+  <script src="js/config.js?v=10"></script>
+  <script src="js/data.js?v=10"></script>
+  <script src="js/booking.js?v=10"></script>
+  <script src="js/components.js?v=10"></script>
+  <script src="js/main.js?v=10"></script>
 </body>
 </html>
