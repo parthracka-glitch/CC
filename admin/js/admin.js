@@ -92,7 +92,9 @@
   function renderDashboardRecentCars() {
     const container = document.getElementById("dash-recent-cars");
     if (!container) return;
-    const recent = [...allVehicles].slice(-3).reverse();
+    const recent = [...allVehicles]
+      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+      .slice(0, 5);
     if (recent.length === 0) {
       container.innerHTML = `
         <div class="adm-empty-state">
@@ -352,7 +354,11 @@
       document.getElementById("adm-profile-name").textContent = currentAdmin.name || "Owner";
       document.getElementById("adm-profile-email").textContent = currentAdmin.email || "";
       document.getElementById("adm-profile-btn").textContent = (currentAdmin.name || "O").charAt(0).toUpperCase();
-    } catch {
+    } catch (err) {
+      showGlobalStatus(
+        "Backend API is not running on this port. Stop the static server and run 'npm start' with MONGO_URL in .env to load live MongoDB data.",
+        true
+      );
       return;
     }
 
