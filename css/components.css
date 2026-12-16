@@ -676,3 +676,42 @@
   font-size: 0.86rem;
   color: var(--color-text-muted);
 }
+
+/* Floating WhatsApp & Call Quick-Access Buttons */
+.floating-contact-actions {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.floating-action-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(8, 41, 76, 0.28);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.floating-action-btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 14px 30px rgba(8, 41, 76, 0.36);
+}
+
+.floating-action-btn--call {
+  background-color: var(--color-navy);
+  color: var(--color-white);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.floating-action-btn--whatsapp {
+  background-color: #25D366;
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+}

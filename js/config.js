@@ -16,8 +16,8 @@ window.SITE_CONFIG = {
   },
 
   contact: {
-    phone: "+91 8007837458",
-    secondaryPhone: "+91 7867286682",
+    phone: "+91 87672 86682",
+    secondaryPhone: "+91 8007837458",
     whatsappNumber: "+91 87672 86682",
     whatsappDigits: "918767286682",
     email: "carcastle@gmail.com",
