@@ -304,11 +304,36 @@ function initTestimonialsCarousel() {
   const goPrev = () => {
     startIndex = (startIndex - 1 + items.length) % items.length;
     render();
+    restartAutoScroll();
   };
 
   const goNext = () => {
     startIndex = (startIndex + 1) % items.length;
     render();
+    restartAutoScroll();
+  };
+
+  let autoTimer = null;
+  const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+  const stopAutoScroll = () => {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  };
+
+  const startAutoScroll = () => {
+    if (prefersReduced || autoTimer) return;
+    autoTimer = setInterval(() => {
+      startIndex = (startIndex + 1) % items.length;
+      render();
+    }, 3800);
+  };
+
+  const restartAutoScroll = () => {
+    stopAutoScroll();
+    startAutoScroll();
   };
 
   prevBtn?.addEventListener("click", goPrev);
@@ -319,12 +344,20 @@ function initTestimonialsCarousel() {
     if (!dot) return;
     startIndex = Number(dot.getAttribute("data-slide-idx")) || 0;
     render();
+    restartAutoScroll();
   });
+
+  // Pause auto-scroll when user hovers or focuses a review card
+  wrap?.addEventListener("mouseenter", stopAutoScroll);
+  wrap?.addEventListener("mouseleave", startAutoScroll);
+  wrap?.addEventListener("focusin", stopAutoScroll);
+  wrap?.addEventListener("focusout", startAutoScroll);
 
   // Mobile touch swipe support
   let touchStartX = 0;
   wrap?.addEventListener("touchstart", (e) => {
     touchStartX = e.changedTouches[0]?.screenX || 0;
+    stopAutoScroll();
   }, { passive: true });
   wrap?.addEventListener("touchend", (e) => {
     const touchEndX = e.changedTouches[0]?.screenX || 0;
@@ -332,9 +365,12 @@ function initTestimonialsCarousel() {
     if (Math.abs(diff) > 40) {
       if (diff > 0) goNext();
       else goPrev();
+    } else {
+      startAutoScroll();
     }
   }, { passive: true });
 
   window.addEventListener("resize", render);
   render();
+  startAutoScroll();
 }

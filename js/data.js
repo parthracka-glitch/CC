@@ -67,48 +67,70 @@
 
     testimonials: [
       {
-        name: "Riya Mehta [Placeholder]",
+        name: "Dhruv Uthra",
         quote:
-          "“Amazing experience! The car was in perfect condition and booking was super easy!”",
+          "“Very good service. Easy and hassle-free delivery and pickup from the airport. The car was almost new. Good options to choose from.”",
+        avatar: "assets/images/testimonials/arjun.webp",
+        rating: 5,
+        verified: true,
+        isGoogleReview: true,
+        vehicle: "Self-Drive Car",
+        location: "Goa Airport"
+      },
+      {
+        name: "Rishab Sharma",
+        quote:
+          "“I rented a Hyundai Creta from Manoj Ji for 5 days. The car was neat, clean, well-maintained, and in excellent condition. Wonderful experience.”",
+        avatar: "assets/images/testimonials/review-candolim.webp",
+        rating: 5,
+        verified: true,
+        isGoogleReview: true,
+        vehicle: "Hyundai Creta",
+        location: "Goa"
+      },
+      {
+        name: "Makeup By Nureen",
+        quote:
+          "“Excellent service! The car was very clean and neat, arrived right on time, handed over smoothly, and there were absolutely no hidden or extra charges.”",
         avatar: "assets/images/testimonials/riya.webp",
         rating: 5,
-        verified: false,
-        isGoogleReview: false,
-        vehicle: "[Placeholder: Vehicle]",
-        location: "[Placeholder: Pickup Location]"
+        verified: true,
+        isGoogleReview: true,
+        vehicle: "Self-Drive Car",
+        location: "Goa"
       },
       {
-        name: "Arjun Nair [Placeholder]",
+        name: "Verified Customer",
         quote:
-          "“Explored all of Goa at our own pace. The Car Castle made it so easy!”",
-        avatar: "assets/images/testimonials/arjun.webp",
+          "“Very well coordinated, well-maintained car, excellent pickup drop service, last minute savior. Very clean in terms and conditions.”",
+        avatar: "assets/images/testimonials/review-swift.webp",
         rating: 5,
-        verified: false,
-        isGoogleReview: false,
-        vehicle: "[Placeholder: Vehicle]",
-        location: "[Placeholder: Pickup Location]"
+        verified: true,
+        isGoogleReview: true,
+        vehicle: "Maruti Swift",
+        location: "Goa"
       },
       {
-        name: "Sneha Fernandes [Placeholder]",
+        name: "Candolim Guest",
         quote:
-          "“Best self-drive rental in Goa! Smooth process and great support.”",
+          "“Exceptional service. Car in well maintained condition. Smooth hassle free service. I recommend Manoj and Car Castle to all staying in or around Candolim - Nerul.”",
+        avatar: "assets/images/testimonials/review-candolim.webp",
+        rating: 5,
+        verified: true,
+        isGoogleReview: true,
+        vehicle: "Self-Drive Car",
+        location: "Candolim - Nerul"
+      },
+      {
+        name: "Aman Abac",
+        quote:
+          "“Very timely service, pickup and drop destination was different, but it was nice of Kabir bhai who easily managed it, highly recommend.”",
         avatar: "assets/images/testimonials/sneha.webp",
         rating: 5,
-        verified: false,
-        isGoogleReview: false,
-        vehicle: "[Placeholder: Vehicle]",
-        location: "[Placeholder: Pickup Location]"
-      },
-      {
-        name: "Customer Review 4 [Placeholder]",
-        quote:
-          "“Replace with verified customer feedback once collected from your Goa bookings.”",
-        avatar: "assets/images/testimonials/arjun.webp",
-        rating: 5,
-        verified: false,
-        isGoogleReview: false,
-        vehicle: "[Placeholder: Vehicle]",
-        location: "[Placeholder: Pickup Location]"
+        verified: true,
+        isGoogleReview: true,
+        vehicle: "Self-Drive Car",
+        location: "Goa"
       }
     ],
 
