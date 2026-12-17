@@ -11,6 +11,60 @@
       .replace(/"/g, "&quot;");
   }
 
+  const BLOCKED_TAGS = new Set([
+    "SCRIPT", "IFRAME", "OBJECT", "EMBED", "APPLET", "FRAME", "FRAMESET",
+    "FORM", "INPUT", "TEXTAREA", "SELECT", "BUTTON", "LINK", "META", "BASE", "STYLE", "SVG", "MATH"
+  ]);
+  const ALLOWED_ATTRS = new Set(["href", "src", "alt", "title", "class", "target", "rel", "width", "height"]);
+
+  function isSafeUrl(raw, allowContactProtocols = false) {
+    if (!raw) return false;
+    try {
+      const parsed = new URL(String(raw).trim(), window.location.origin);
+      const p = parsed.protocol.toLowerCase();
+      if (p === "http:" || p === "https:") return true;
+      if (allowContactProtocols && (p === "tel:" || p === "mailto:")) return true;
+      return false;
+    } catch {
+      return false;
+    }
+  }
+
+  function sanitizeLandingHtml(rawHtml) {
+    if (!rawHtml) return "";
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(String(rawHtml), "text/html");
+
+    const walk = (node) => {
+      const children = Array.from(node.children || []);
+      for (const el of children) {
+        if (BLOCKED_TAGS.has(el.tagName)) {
+          el.remove();
+          continue;
+        }
+        for (const attr of Array.from(el.attributes)) {
+          const name = attr.name.toLowerCase();
+          if (name.startsWith("on") || !ALLOWED_ATTRS.has(name)) {
+            el.removeAttribute(attr.name);
+            continue;
+          }
+          if (name === "href" && !isSafeUrl(attr.value, true)) {
+            el.removeAttribute("href");
+          } else if (name === "src" && !isSafeUrl(attr.value, false)) {
+            el.removeAttribute("src");
+          }
+        }
+        if (el.tagName === "A" && el.getAttribute("target") === "_blank") {
+          el.setAttribute("rel", "noopener noreferrer");
+        }
+        walk(el);
+      }
+    };
+
+    walk(doc.body);
+    return doc.body.innerHTML;
+  }
+
   function getSlug() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("slug")) return params.get("slug");
@@ -79,7 +133,7 @@
         </div>
       </section>
 
-      ${page.body_html ? `<section class="container" style="padding:2.5rem 1rem;"><div style="background:#FFF;border-radius:18px;padding:2rem;line-height:1.7;">${page.body_html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")}</div></section>` : ""}
+      ${page.body_html ? `<section class="container" style="padding:2.5rem 1rem;"><div style="background:#FFF;border-radius:18px;padding:2rem;line-height:1.7;">${sanitizeLandingHtml(page.body_html)}</div></section>` : ""}
 
       ${
         vehicles.length > 0
