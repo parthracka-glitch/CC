@@ -31,7 +31,7 @@ if (process.env.NODE_ENV === "production") {
 
 const ALLOWED_ORIGINS = (
   process.env.CORS_ORIGIN ||
-  "https://thecarcastle.com,https://www.thecarcastle.com"
+  "https://thecarcastle.com,https://www.thecarcastle.com,https://cc-eight-lilac.vercel.app"
 )
   .split(",")
   .map((o) => o.trim())
@@ -261,7 +261,42 @@ async function sendWithSeoOverrides(res, fileName, targetUrl) {
 // Clean public blog & landing routes (/blog, /blog/:slug, /lp/:slug)
 app.get(["/", "/index.html"], (_req, res) => sendWithSeoOverrides(res, "index.html", "/"));
 app.get("/our-cars.html", (_req, res) => sendWithSeoOverrides(res, "our-cars.html", "/our-cars.html"));
-app.get("/lp/:slug", (_req, res) => res.sendFile(path.join(ROOT_DIR, "landing.html")));
+app.get("/lp/:slug", async (req, res) => {
+  try {
+    const pages = await fetchSupabaseTable(
+      "landing_pages",
+      `slug=eq.${encodeURIComponent(req.params.slug)}&published=eq.true&select=*`
+    );
+    const page = pages?.[0];
+    const tpl = fs.readFileSync(path.join(ROOT_DIR, "landing.html"), "utf8");
+    if (!page) {
+      const notFoundHtml = tpl
+        .replace(/<title>[\s\S]*?<\/title>/, "<title>404 – Campaign Not Found | The Car Castle Goa</title>")
+        .replace("</head>", '  <meta name="robots" content="noindex, nofollow" />\n</head>');
+      return res.status(404).send(notFoundHtml);
+    }
+
+    const title = escHtml(page.meta_title || `${page.title} | The Car Castle Goa`);
+    const desc = escHtml(page.meta_description || page.hero_subheading || "Self-drive car rental offer in Goa.");
+    const canonical = escHtml(page.canonical_url || `${PROD_ORIGIN}/lp/${encodeURIComponent(page.slug)}`);
+    const img = /^https?:\/\//i.test(page.hero_image || "")
+      ? page.hero_image
+      : `${PROD_ORIGIN}/${String(page.hero_image || "assets/images/hero/hero-coastal-suv.webp").replace(/^\//, "")}`;
+
+    const ssrHtml = tpl
+      .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
+      .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${desc}" />`)
+      .replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${canonical}" />`)
+      .replace(
+        "</head>",
+        `  <meta property="og:type" content="website" />\n  <meta property="og:title" content="${title}" />\n  <meta property="og:description" content="${desc}" />\n  <meta property="og:url" content="${canonical}" />\n  <meta property="og:image" content="${escHtml(img)}" />\n</head>`
+      );
+
+    return res.send(ssrHtml);
+  } catch {
+    return res.sendFile(path.join(ROOT_DIR, "landing.html"));
+  }
+});
 app.get("/blog", (_req, res) => sendWithSeoOverrides(res, "blog.html", "/blog"));
 app.get("/blog/:slug", async (req, res) => {
   try {
