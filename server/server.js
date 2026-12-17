@@ -64,6 +64,10 @@ app.post("/api/enquiries", enquiryLimiter);
 app.use("/api/enquiries", enquiryRoutes);
 app.use("/api/settings", settingsRoutes);
 
+// Clean public blog routes (/blog and /blog/:slug)
+app.get("/blog", (_req, res) => res.sendFile(path.join(ROOT_DIR, "blog.html")));
+app.get("/blog/:slug", (_req, res) => res.sendFile(path.join(ROOT_DIR, "blog-post.html")));
+
 // Protect Admin HTML routes before serving static /admin files
 app.use("/admin", requireAdminPage, express.static(path.join(ROOT_DIR, "admin")));
 

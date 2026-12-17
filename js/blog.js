@@ -3,6 +3,8 @@
    ========================================================================== */
 
 (function () {
+  const PAGE_SIZE = 6;
+
   function escapeHTML(str) {
     return String(str ?? "")
       .replace(/&/g, "&amp;")
@@ -25,11 +27,22 @@
   }
 
   function resolveImageUrl(img) {
-    if (!img) return "assets/images/banners/twilight-road.webp";
-    return /^https?:\/\//i.test(img) ? img : img.replace(/^\//, "");
+    if (!img) return "/assets/images/banners/twilight-road.webp";
+    return /^https?:\/\//i.test(img) ? img : `/${img.replace(/^\//, "")}`;
   }
 
-  // Safe Markdown-lite renderer for blog content (headings, bold, lists, paragraphs)
+  function buildPostUrl(slug) {
+    return `blog-post.html?slug=${encodeURIComponent(slug)}`;
+  }
+
+  function getRequestedSlug() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("slug")) return params.get("slug");
+    const match = window.location.pathname.match(/^\/blog\/([^/]+)\/?$/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+
+  // Safe Markdown-lite renderer (H2, H3, bold, lists, paragraphs)
   function renderArticleMarkdown(raw) {
     const lines = String(raw || "").split(/\r?\n/);
     const out = [];
@@ -73,14 +86,39 @@
     return out.join("\n");
   }
 
+  function renderBlogCard(p) {
+    const url = buildPostUrl(p.slug);
+    const mins = estimateReadTime(p.content);
+    return `
+      <article class="blog-card">
+        <a href="${url}" class="blog-card__media">
+          <img src="${escapeHTML(resolveImageUrl(p.cover_image))}" alt="${escapeHTML(p.title)}" loading="lazy" onerror="this.onerror=null;this.src='/assets/images/banners/twilight-road.webp';" />
+          <span class="blog-card__badge">${escapeHTML(p.category)}</span>
+        </a>
+        <div class="blog-card__body">
+          <div class="blog-card__meta">
+            <span>${escapeHTML(formatDate(p.published_at || p.created_at))}</span>
+            <span>&bull;</span>
+            <span>${mins} min read</span>
+          </div>
+          <h2 class="blog-card__title">
+            <a href="${url}">${escapeHTML(p.title)}</a>
+          </h2>
+          <p class="blog-card__excerpt">${escapeHTML(p.excerpt)}</p>
+          <a href="${url}" class="blog-card__link">Read More &rarr;</a>
+        </div>
+      </article>
+    `;
+  }
+
   function injectSeoMetadata(post) {
     const title = post.meta_title || `${post.title} | The Car Castle Goa`;
     const desc = post.meta_description || post.excerpt || "Self-drive car rental travel guide for Goa.";
-    const canonicalUrl = `https://thecarcastle.com/blog-post.html?slug=${encodeURIComponent(post.slug)}`;
+    const canonicalUrl = `https://thecarcastle.com/blog/${encodeURIComponent(post.slug)}`;
     const imageUrl = resolveImageUrl(post.cover_image);
     const fullImage = /^https?:\/\//i.test(imageUrl)
       ? imageUrl
-      : `https://thecarcastle.com/${imageUrl}`;
+      : `https://thecarcastle.com${imageUrl}`;
 
     document.title = title;
 
@@ -112,7 +150,6 @@
     }
     canonical.href = canonicalUrl;
 
-    // Schema.org BlogPosting + BreadcrumbList JSON-LD
     const existingLd = document.getElementById("blog-jsonld");
     if (existingLd) existingLd.remove();
     const ld = document.createElement("script");
@@ -136,7 +173,7 @@
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: "https://thecarcastle.com/" },
-            { "@type": "ListItem", position: 2, name: "Blog", item: "https://thecarcastle.com/blog.html" },
+            { "@type": "ListItem", position: 2, name: "Blog", item: "https://thecarcastle.com/blog" },
             { "@type": "ListItem", position: 3, name: post.title, item: canonicalUrl }
           ]
         }
@@ -149,10 +186,15 @@
     const grid = document.getElementById("blog-grid");
     if (!grid) return;
 
+    const featuredEl = document.getElementById("blog-featured");
     const catsContainer = document.getElementById("blog-cats");
     const searchInput = document.getElementById("blog-search");
+    const loadMoreWrap = document.getElementById("blog-load-more-wrap");
+    const loadMoreBtn = document.getElementById("blog-load-more-btn");
+
     let allPosts = [];
     let activeCat = "All";
+    let visibleCount = PAGE_SIZE;
 
     const render = () => {
       const q = (searchInput?.value || "").trim().toLowerCase();
@@ -166,40 +208,57 @@
       });
 
       if (filtered.length === 0) {
+        if (featuredEl) featuredEl.innerHTML = "";
         grid.innerHTML = `<div class="blog-empty">No blog posts found matching your filter.</div>`;
+        if (loadMoreWrap) loadMoreWrap.hidden = true;
         return;
       }
 
-      grid.innerHTML = filtered
-        .map((p) => {
-          const url = `blog-post.html?slug=${encodeURIComponent(p.slug)}`;
-          const mins = estimateReadTime(p.content);
-          return `
-            <article class="blog-card">
-              <a href="${url}" class="blog-card__media">
-                <img src="${escapeHTML(resolveImageUrl(p.cover_image))}" alt="${escapeHTML(p.title)}" loading="lazy" onerror="this.onerror=null;this.src='assets/images/banners/twilight-road.webp';" />
-                <span class="blog-card__badge">${escapeHTML(p.category)}</span>
-              </a>
-              <div class="blog-card__body">
-                <div class="blog-card__meta">
-                  <span>${escapeHTML(formatDate(p.published_at || p.created_at))}</span>
-                  <span>&bull;</span>
-                  <span>${mins} min read</span>
-                </div>
-                <h2 class="blog-card__title">
-                  <a href="${url}">${escapeHTML(p.title)}</a>
-                </h2>
-                <p class="blog-card__excerpt">${escapeHTML(p.excerpt)}</p>
-                <a href="${url}" class="blog-card__link">Read Guide &rarr;</a>
+      // Featured article (first matching item when on default view without search)
+      const [featured, ...rest] = filtered;
+      if (featuredEl && featured && !q && activeCat === "All") {
+        const fUrl = buildPostUrl(featured.slug);
+        const fMins = estimateReadTime(featured.content);
+        featuredEl.innerHTML = `
+          <article class="blog-featured">
+            <a href="${fUrl}" class="blog-featured__media">
+              <img src="${escapeHTML(resolveImageUrl(featured.cover_image))}" alt="${escapeHTML(featured.title)}" onerror="this.onerror=null;this.src='/assets/images/banners/twilight-road.webp';" />
+            </a>
+            <div class="blog-featured__body">
+              <span class="blog-featured__tag">Featured Guide &bull; ${escapeHTML(featured.category)}</span>
+              <div class="blog-card__meta">
+                <span>${escapeHTML(formatDate(featured.published_at || featured.created_at))}</span>
+                <span>&bull;</span>
+                <span>${fMins} min read</span>
               </div>
-            </article>
-          `;
-        })
-        .join("");
+              <h2 class="blog-featured__title"><a href="${fUrl}">${escapeHTML(featured.title)}</a></h2>
+              <p class="blog-featured__excerpt">${escapeHTML(featured.excerpt)}</p>
+              <div>
+                <a href="${fUrl}" class="btn btn--lime">Read More &rarr;</a>
+              </div>
+            </div>
+          </article>
+        `;
+      } else if (featuredEl) {
+        featuredEl.innerHTML = "";
+      }
+
+      const gridSource = !q && activeCat === "All" ? rest : filtered;
+      const visibleRows = gridSource.slice(0, visibleCount);
+      grid.innerHTML = visibleRows.map(renderBlogCard).join("");
+
+      if (loadMoreWrap) {
+        loadMoreWrap.hidden = visibleRows.length >= gridSource.length;
+      }
     };
 
+    loadMoreBtn?.addEventListener("click", () => {
+      visibleCount += PAGE_SIZE;
+      render();
+    });
+
     try {
-      allPosts = await window.CarCastleSupabase?.fetchPublishedPosts();
+      allPosts = (await window.CarCastleSupabase?.fetchPublishedPosts()) || [];
       const categories = ["All", ...new Set(allPosts.map((p) => p.category).filter(Boolean))];
       if (catsContainer) {
         catsContainer.innerHTML = categories
@@ -212,11 +271,15 @@
           const btn = e.target.closest("[data-blog-cat]");
           if (!btn) return;
           activeCat = btn.getAttribute("data-blog-cat") || "All";
+          visibleCount = PAGE_SIZE;
           catsContainer.querySelectorAll(".blog-cat-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
           render();
         });
       }
-      searchInput?.addEventListener("input", render);
+      searchInput?.addEventListener("input", () => {
+        visibleCount = PAGE_SIZE;
+        render();
+      });
       render();
     } catch (err) {
       grid.innerHTML = `<div class="blog-empty">Unable to load blog posts right now.</div>`;
@@ -227,8 +290,11 @@
     const container = document.getElementById("article-container");
     if (!container) return;
 
-    const params = new URLSearchParams(window.location.search);
-    const slug = params.get("slug");
+    const breadcrumbs = document.getElementById("article-breadcrumbs");
+    const relatedSec = document.getElementById("related-section");
+    const relatedGrid = document.getElementById("related-articles-grid");
+
+    const slug = getRequestedSlug();
     if (!slug) {
       container.innerHTML = `<div class="blog-empty">Article not specified. <a href="blog.html" style="text-decoration:underline;">Browse all Goa guides</a>.</div>`;
       return;
@@ -244,9 +310,21 @@
       injectSeoMetadata(post);
       const mins = estimateReadTime(post.content);
 
+      if (breadcrumbs) {
+        breadcrumbs.innerHTML = `
+          <a href="/index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/blog.html">Blog</a>
+          <span aria-hidden="true">/</span>
+          <span>${escapeHTML(post.category)}</span>
+          <span aria-hidden="true">/</span>
+          <span style="color:#08294C;font-weight:700;">${escapeHTML(post.title)}</span>
+        `;
+      }
+
       container.innerHTML = `
         <article class="article-card">
-          <img src="${escapeHTML(resolveImageUrl(post.cover_image))}" alt="${escapeHTML(post.title)}" class="article-cover" onerror="this.onerror=null;this.src='assets/images/banners/twilight-road.webp';" />
+          <img src="${escapeHTML(resolveImageUrl(post.cover_image))}" alt="${escapeHTML(post.title)}" class="article-cover" onerror="this.onerror=null;this.src='/assets/images/banners/twilight-road.webp';" />
           <div class="article-body">
             <div class="article-meta">
               <span class="article-cat">${escapeHTML(post.category)}</span>
@@ -260,16 +338,40 @@
             <div class="article-content">
               ${renderArticleMarkdown(post.content)}
             </div>
+
+            <div class="article-internal-links">
+              <h3>Explore Self-Drive Cars for This Trip</h3>
+              <div class="article-internal-chips">
+                <a href="/our-cars.html?category=hatchbacks" class="article-internal-chip">Hatchbacks in Goa</a>
+                <a href="/our-cars.html?category=sedans" class="article-internal-chip">Sedans for Highway Drives</a>
+                <a href="/our-cars.html?category=suvs" class="article-internal-chip">SUVs &amp; 7-Seaters</a>
+                <a href="/our-cars.html?category=premium" class="article-internal-chip">Premium &amp; Luxury Cars</a>
+                <a href="/index.html#goa-drives" class="article-internal-chip">Goa Iconic Spots</a>
+              </div>
+            </div>
+
             <div class="article-cta">
               <div>
-                <h2 style="font-size:1.15rem;margin-bottom:0.2rem;">Ready to Drive Through Goa?</h2>
-                <p style="font-size:0.86rem;color:rgba(255,255,255,0.82);margin:0;">Explore our well-maintained self-drive fleet across North &amp; South Goa.</p>
+                <h2 style="font-size:1.2rem;margin-bottom:0.25rem;color:#FFFFFF;">Ready to Hit the Roads of Goa?</h2>
+                <p style="font-size:0.88rem;color:rgba(255,255,255,0.84);margin:0;">Book your self-drive car with transparent pricing and 24&times;7 support.</p>
               </div>
-              <a href="our-cars.html" class="btn btn--lime">Explore Our Cars &rarr;</a>
+              <a href="/our-cars.html" class="btn btn--lime">Book Your Car Now &rarr;</a>
             </div>
           </div>
         </article>
       `;
+
+      // Load Related Articles dynamically
+      const allPosts = (await window.CarCastleSupabase?.fetchPublishedPosts()) || [];
+      const related = allPosts
+        .filter((p) => p.slug !== post.slug)
+        .sort((a, b) => (a.category === post.category ? -1 : 1) - (b.category === post.category ? -1 : 1))
+        .slice(0, 3);
+
+      if (related.length > 0 && relatedSec && relatedGrid) {
+        relatedGrid.innerHTML = related.map(renderBlogCard).join("");
+        relatedSec.hidden = false;
+      }
     } catch (err) {
       container.innerHTML = `<div class="blog-empty">Unable to load this article right now.</div>`;
     }

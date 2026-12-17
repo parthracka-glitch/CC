@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="css/base.css?v=7" />
   <link rel="stylesheet" href="css/components.css?v=9" />
   <link rel="stylesheet" href="css/sections.css?v=11" />
-  <link rel="stylesheet" href="css/blog.css?v=1" />
+  <link rel="stylesheet" href="css/blog.css?v=2" />
   <link rel="stylesheet" href="css/responsive.css?v=7" />
 </head>
 <body class="page-blog">
@@ -75,8 +75,14 @@
         <input type="search" id="blog-search" class="blog-search-input" placeholder="Search Goa guides..." aria-label="Search blog posts" />
       </div>
 
+      <div id="blog-featured"></div>
+
       <div class="blog-grid" id="blog-grid">
         <div class="blog-empty">Loading Goa travel guides...</div>
+      </div>
+
+      <div class="blog-load-more-wrap" id="blog-load-more-wrap" hidden>
+        <button type="button" class="btn btn--outline-dark" id="blog-load-more-btn">Load More Articles</button>
       </div>
     </section>
   </main>
@@ -98,6 +104,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-client.js?v=2"></script>
-  <script src="js/blog.js?v=1"></script>
+  <script src="js/blog.js?v=2"></script>
 </body>
 </html>
