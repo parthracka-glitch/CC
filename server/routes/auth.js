@@ -31,10 +31,11 @@ router.post("/login", async (req, res) => {
       exp: Date.now() + maxAgeMs
     });
 
+    const isProd = process.env.NODE_ENV === "production";
     res.cookie(SESSION_COOKIE, token, {
       httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      sameSite: isProd ? "none" : "lax",
+      secure: isProd,
       maxAge: maxAgeMs
     });
 
@@ -48,7 +49,12 @@ router.post("/login", async (req, res) => {
 });
 
 router.post("/logout", (_req, res) => {
-  res.clearCookie(SESSION_COOKIE);
+  const isProd = process.env.NODE_ENV === "production";
+  res.clearCookie(SESSION_COOKIE, {
+    httpOnly: true,
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd
+  });
   res.json({ ok: true });
 });
 

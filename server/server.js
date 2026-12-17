@@ -24,18 +24,31 @@ const app = express();
 const PORT = process.env.PORT || 8123;
 const ROOT_DIR = path.join(__dirname, "..");
 
-// Security headers & CORS
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
+const ALLOWED_ORIGINS = (
+  process.env.CORS_ORIGIN ||
+  "https://thecarcastle.com,https://www.thecarcastle.com"
+)
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+// Security headers & explicit multi-origin CORS (no wildcard)
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
 
-  const allowedOrigin = process.env.CORS_ORIGIN;
-  if (allowedOrigin && req.headers.origin === allowedOrigin) {
-    res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+  const reqOrigin = req.headers.origin;
+  if (reqOrigin && ALLOWED_ORIGINS.includes(reqOrigin)) {
+    res.setHeader("Access-Control-Allow-Origin", reqOrigin);
+    res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization");
   }
   if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
@@ -217,22 +230,34 @@ app.get("/admin/blog", requireAdminPage, (_req, res) =>
 );
 app.use("/admin", requireAdminPage, express.static(path.join(ROOT_DIR, "admin")));
 
+// Health check for Render
+app.get("/healthz", (_req, res) => {
+  res.json({ ok: true, service: "the-car-castle-goa", timestamp: new Date().toISOString() });
+});
+
 // Serve public static website
 app.use(express.static(ROOT_DIR));
 
 async function startServer() {
-  try {
-    await connectDB();
-    await seedIfEmpty();
-    app.listen(PORT, () => {
-      console.log(`The Car Castle server running at http://localhost:${PORT}`);
-      console.log(`Admin Dashboard available at http://localhost:${PORT}/admin/`);
-    });
-  } catch (err) {
-    console.error("FATAL: Server startup aborted because MongoDB Atlas is unavailable.");
-    console.error(err.message);
-    process.exit(1);
+  const mongoUrl = process.env.MONGO_URL;
+  const hasMongo = Boolean(mongoUrl && !mongoUrl.includes("YOUR_ROTATED_MONGODB_ATLAS_CONNECTION_STRING"));
+
+  if (hasMongo) {
+    try {
+      await connectDB();
+      await seedIfEmpty();
+    } catch (err) {
+      console.error("FATAL: Server startup aborted because MongoDB Atlas connection failed.");
+      console.error(err.message);
+      process.exit(1);
+    }
+  } else {
+    console.log("MongoDB Atlas standby mode (MONGO_URL not set); serving SSR blog, sitemaps, and Supabase-backed site.");
   }
+
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`The Car Castle server listening on 0.0.0.0:${PORT}`);
+  });
 }
 
 startServer();
