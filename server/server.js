@@ -19,6 +19,7 @@ const vehicleRoutes = require("./routes/vehicles");
 const enquiryRoutes = require("./routes/enquiries");
 const settingsRoutes = require("./routes/settings");
 const blogRoutes = require("./routes/blog");
+const trackingRoutes = require("./routes/tracking");
 
 const app = express();
 const PORT = process.env.PORT || 8123;
@@ -85,6 +86,7 @@ app.post("/api/enquiries", enquiryLimiter);
 app.use("/api/enquiries", enquiryRoutes);
 app.use("/api/settings", settingsRoutes);
 app.use("/api/blog", blogRoutes);
+app.use("/api/tracking", trackingRoutes);
 
 const PROD_ORIGIN = "https://thecarcastle.com";
 const SUPABASE_URL = "https://scociaoahftnjodcltom.supabase.co";
@@ -149,7 +151,8 @@ app.get("/sitemap.xml", async (_req, res) => {
   }
 });
 
-// Clean public blog routes (/blog and SSR /blog/:slug with true HTTP 404)
+// Clean public blog & landing routes (/blog, /blog/:slug, /lp/:slug)
+app.get("/lp/:slug", (_req, res) => res.sendFile(path.join(ROOT_DIR, "landing.html")));
 app.get("/blog", (_req, res) => res.sendFile(path.join(ROOT_DIR, "blog.html")));
 app.get("/blog/:slug", async (req, res) => {
   try {

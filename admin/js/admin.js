@@ -60,7 +60,7 @@
   }
 
   function switchView(viewName) {
-    ["dashboard", "cars", "enquiries", "blog", "settings"].forEach((v) => {
+    ["dashboard", "cars", "enquiries", "blog", "seo", "keywords", "landing", "analytics", "agency", "handover", "settings"].forEach((v) => {
       const sec = document.getElementById(`view-${v}`);
       if (sec) sec.hidden = v !== viewName;
     });

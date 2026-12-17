@@ -58,6 +58,50 @@
             <span>Blog Posts</span>
           </button>
 
+          <p style="font-size:0.68rem;font-weight:700;letter-spacing:0.08em;color:#94A3B8;padding:0.75rem 0.95rem 0.25rem;text-transform:uppercase;">Marketing &amp; Agency</p>
+
+          <button type="button" class="adm-nav__item" data-view="seo">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+            </svg>
+            <span>SEO &amp; Indexing</span>
+          </button>
+
+          <button type="button" class="adm-nav__item" data-view="keywords">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h10M4 17h14" />
+            </svg>
+            <span>Keywords</span>
+          </button>
+
+          <button type="button" class="adm-nav__item" data-view="landing">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18" />
+            </svg>
+            <span>Landing Pages</span>
+          </button>
+
+          <button type="button" class="adm-nav__item" data-view="analytics">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 20h18M7 16v-5M12 16V7M17 16v-8" />
+            </svg>
+            <span>Tracking &amp; Analytics</span>
+          </button>
+
+          <button type="button" class="adm-nav__item" data-view="agency">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Agency Access</span>
+          </button>
+
+          <button type="button" class="adm-nav__item" data-view="handover">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M8 13h8M8 17h6" />
+            </svg>
+            <span>Handover Docs</span>
+          </button>
+
           <button type="button" class="adm-nav__item" data-view="settings">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="3" />
@@ -370,6 +414,205 @@
         </section>
 
         <!-- ===============================================================
+             AGENCY VIEWS: SEO, KEYWORDS, LANDING PAGES, ANALYTICS, ACCESS, HANDOVER
+             =============================================================== -->
+        <section id="view-seo" hidden>
+          <div class="adm-page-head">
+            <div>
+              <h1>SEO &amp; Indexing Manager</h1>
+              <p>Manage page metadata, canonicals, indexing directives, redirects, and duplicate metadata checks.</p>
+            </div>
+            <button type="button" class="adm-btn adm-btn--primary" id="add-seo-btn">+ Add Page SEO</button>
+          </div>
+
+          <div class="adm-panel" style="margin-bottom:1.25rem;">
+            <div class="adm-panel__head">
+              <h2 class="adm-panel__title">Indexing &amp; Metadata Health Check</h2>
+              <div style="display:flex;gap:0.5rem;">
+                <a href="/sitemap.xml" target="_blank" rel="noopener" class="adm-btn adm-btn--outline adm-btn--sm">Sitemap XML &nearr;</a>
+                <a href="/robots.txt" target="_blank" rel="noopener" class="adm-btn adm-btn--outline adm-btn--sm">robots.txt &nearr;</a>
+              </div>
+            </div>
+            <div id="seo-health-box" style="font-size:0.86rem;color:#475569;"></div>
+          </div>
+
+          <div class="adm-panel" style="margin-bottom:1.25rem;">
+            <h2 class="adm-panel__title" style="margin-bottom:0.9rem;">Page SEO Overrides</h2>
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr><th>Page / URL</th><th>Meta Title</th><th>Robots</th><th>Sitemap</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="adm-seo-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="adm-panel">
+            <div class="adm-panel__head">
+              <h2 class="adm-panel__title">301 / 302 Redirect Manager</h2>
+            </div>
+            <form id="redirect-form" class="adm-toolbar" style="grid-template-columns:1fr 1fr 120px auto;margin-bottom:1rem;">
+              <input type="text" id="redir-source" class="adm-input" placeholder="/old-page" required />
+              <input type="text" id="redir-dest" class="adm-input" placeholder="https://thecarcastle.com/our-cars.html" required />
+              <select id="redir-code" class="adm-select">
+                <option value="301">301 Permanent</option>
+                <option value="302">302 Temporary</option>
+              </select>
+              <button type="submit" class="adm-btn adm-btn--primary">Add Redirect</button>
+            </form>
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead><tr><th>Source Path</th><th>Destination</th><th>Code</th><th>Action</th></tr></thead>
+                <tbody id="adm-redirects-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-keywords" hidden>
+          <div class="adm-page-head">
+            <div>
+              <h1>Keyword Research &amp; Mapping</h1>
+              <p>Map verified keywords to target URLs, detect duplicate targets, and import/export CSVs.</p>
+            </div>
+            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+              <label class="adm-btn adm-btn--outline" style="cursor:pointer;">
+                Import CSV <input type="file" id="kw-csv-import" accept=".csv" hidden />
+              </label>
+              <button type="button" class="adm-btn adm-btn--outline" id="kw-csv-export">Export CSV</button>
+              <button type="button" class="adm-btn adm-btn--primary" id="add-kw-btn">+ Add Keyword</button>
+            </div>
+          </div>
+          <div id="kw-dup-warning" style="font-size:0.84rem;font-weight:600;color:#B45309;margin-bottom:0.85rem;"></div>
+          <div class="adm-panel">
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr><th>Keyword</th><th>Type / Intent</th><th>Group</th><th>Target URL</th><th>Vol / KD / Rank</th><th>Priority</th><th>Action</th></tr>
+                </thead>
+                <tbody id="adm-kw-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-landing" hidden>
+          <div class="adm-page-head">
+            <div>
+              <h1>Campaign Landing Pages</h1>
+              <p>Create Goa ad landing pages (/lp/:slug) with selected vehicles, CTAs, UTMs, and A/B variants.</p>
+            </div>
+            <button type="button" class="adm-btn adm-btn--primary" id="add-lp-btn">+ New Landing Page</button>
+          </div>
+          <div class="adm-panel">
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr><th>Title</th><th>URL Slug</th><th>Variant</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="adm-lp-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-analytics" hidden>
+          <div class="adm-page-head">
+            <div>
+              <h1>Tracking &amp; Marketing Analytics</h1>
+              <p>Configure Google Tag Manager, GA4, Google Ads, Meta Pixel &amp; view verified conversion counts.</p>
+            </div>
+          </div>
+
+          <div class="adm-summary-grid-3" style="margin-bottom:1.25rem;">
+            <div class="adm-stat-card"><div class="adm-stat-left"><div><p class="adm-stat-value" id="an-pageviews">0</p><p class="adm-stat-label">Tracked Page Views</p></div></div></div>
+            <div class="adm-stat-card"><div class="adm-stat-left"><div><p class="adm-stat-value" id="an-wa-clicks">0</p><p class="adm-stat-label">WhatsApp &amp; Phone Clicks</p></div></div></div>
+            <div class="adm-stat-card"><div class="adm-stat-left"><div><p class="adm-stat-value" id="an-leads">0</p><p class="adm-stat-label">Lead Submissions / Confirmed</p></div></div></div>
+          </div>
+
+          <div class="adm-dash-split" style="margin-bottom:1.25rem;">
+            <form class="adm-panel" id="tracking-settings-form">
+              <h2 class="adm-panel__title" style="margin-bottom:1rem;">Google &amp; Meta Tracking IDs</h2>
+              <div class="adm-form-grid">
+                <div class="adm-form-group"><label for="trk-gtm">GTM Container ID</label><input type="text" id="trk-gtm" class="adm-input" placeholder="GTM-XXXXXXX" /></div>
+                <div class="adm-form-group"><label for="trk-ga4">GA4 Measurement ID</label><input type="text" id="trk-ga4" class="adm-input" placeholder="G-XXXXXXXXXX" /></div>
+                <div class="adm-form-group"><label for="trk-gads">Google Ads ID</label><input type="text" id="trk-gads" class="adm-input" placeholder="AW-XXXXXXXXX" /></div>
+                <div class="adm-form-group"><label for="trk-gads-lbl">Google Ads Conv. Label</label><input type="text" id="trk-gads-lbl" class="adm-input" placeholder="Conversion Label" /></div>
+                <div class="adm-form-group"><label for="trk-gsc">Google Search Console Code</label><input type="text" id="trk-gsc" class="adm-input" placeholder="Verification meta content" /></div>
+                <div class="adm-form-group"><label for="trk-pixel">Meta Pixel ID</label><input type="text" id="trk-pixel" class="adm-input" placeholder="123456789012345" /></div>
+              </div>
+              <p style="font-size:0.78rem;color:#64748B;margin:0.5rem 0 0.85rem;">Note: Meta CAPI access token is stored strictly on Render (<code>META_CAPI_TOKEN</code>), never in frontend code.</p>
+              <button type="submit" class="adm-btn adm-btn--primary">Save Tracking Configuration</button>
+              <span id="trk-save-msg" style="font-size:0.84rem;font-weight:600;margin-left:0.75rem;"></span>
+            </form>
+
+            <div class="adm-panel">
+              <h2 class="adm-panel__title" style="margin-bottom:0.9rem;">Source / Campaign Attribution</h2>
+              <div class="adm-table-wrap">
+                <table class="adm-table" style="min-width:100%;">
+                  <thead><tr><th>Source / Campaign</th><th>Events</th><th>Enquiries</th></tr></thead>
+                  <tbody id="an-source-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-agency" hidden>
+          <div class="adm-page-head">
+            <div>
+              <h1>Agency Access &amp; Audit Logs</h1>
+              <p>Assign role-based permissions without sharing owner credentials and review activity logs.</p>
+            </div>
+          </div>
+
+          <div class="adm-dash-split">
+            <div class="adm-panel">
+              <h2 class="adm-panel__title" style="margin-bottom:0.9rem;">Team &amp; Agency Roles</h2>
+              <form id="agency-user-form" class="adm-form-grid" style="margin-bottom:1rem;">
+                <input type="text" id="ag-uid" class="adm-input" placeholder="Supabase User UUID" required />
+                <input type="email" id="ag-email" class="adm-input" placeholder="agency@domain.com" required />
+                <input type="text" id="ag-name" class="adm-input" placeholder="Name / Agency" required />
+                <select id="ag-role" class="adm-select">
+                  <option value="marketing_agency">Marketing Agency</option>
+                  <option value="seo_specialist">SEO Specialist</option>
+                  <option value="ad_specialist">Advertising Specialist</option>
+                  <option value="content_manager">Content Manager</option>
+                  <option value="owner">Owner</option>
+                </select>
+                <div class="adm-form-full"><button type="submit" class="adm-btn adm-btn--primary adm-btn--sm">Save Role Assignment</button></div>
+              </form>
+              <div class="adm-table-wrap">
+                <table class="adm-table" style="min-width:100%;">
+                  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody id="adm-agency-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="adm-panel">
+              <h2 class="adm-panel__title" style="margin-bottom:0.9rem;">Recent Audit Logs</h2>
+              <div id="adm-audit-list" class="adm-recent-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-handover" hidden>
+          <div class="adm-page-head">
+            <div>
+              <h1>Agency Handover Documentation</h1>
+              <p>Live technical reference for SEO, tracking events, URLs, and deployment architecture.</p>
+            </div>
+            <div style="display:flex;gap:0.55rem;">
+              <button type="button" class="adm-btn adm-btn--outline" id="handover-export-json">Download Report (JSON)</button>
+              <button type="button" class="adm-btn adm-btn--primary" id="handover-print-pdf">Print / Save PDF</button>
+            </div>
+          </div>
+          <div class="adm-panel" id="handover-doc-body"></div>
+        </section>
+
+        <!-- ===============================================================
              VIEW 4: SETTINGS
              =============================================================== -->
         <section id="view-settings" hidden>
@@ -642,6 +885,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase-client.js?v=2"></script>
-  <script src="/admin/js/admin.js?v=7"></script>
+  <script src="/admin/js/admin.js?v=8"></script>
+  <script src="/admin/js/agency-modules.js?v=1"></script>
 </body>
 </html>

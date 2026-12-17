@@ -3,6 +3,7 @@
   "rewrites": [
     { "source": "/blog", "destination": "/blog.html" },
     { "source": "/blog/:slug", "destination": "/blog-post.html" },
+    { "source": "/lp/:slug", "destination": "/landing.html" },
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/admin/blog", "destination": "/admin/index.html" }
   ],

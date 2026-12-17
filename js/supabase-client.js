@@ -63,6 +63,7 @@
     const sb = getClient();
     if (!sb) return null;
     const code = `ENQ-${Date.now().toString().slice(-6)}`;
+    const utm = window.CarCastleTracking?.getAttribution?.() || {};
     const row = {
       enquiry_code: code,
       customer_name: String(payload.customerName || "").trim(),
@@ -73,10 +74,18 @@
       dropoff_date: String(payload.dropoffDate || ""),
       pickup_location: String(payload.pickupLocation || "Goa"),
       message: String(payload.message || "").trim(),
+      utm_source: utm.utm_source || "",
+      utm_medium: utm.utm_medium || "",
+      utm_campaign: utm.utm_campaign || "",
+      landing_page: utm.landing_page || window.location.pathname,
       status: "New"
     };
     const { data, error } = await sb.from("enquiries").insert(row).select().single();
     if (error) throw error;
+    window.CarCastleTracking?.trackEvent?.("generate_lead", {
+      enquiry_id: code,
+      vehicle_id: row.preferred_car
+    });
     return data;
   }
 
