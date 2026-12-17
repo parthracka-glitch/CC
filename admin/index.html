@@ -49,6 +49,14 @@
             <span class="adm-nav__badge" id="sidebar-new-badge" hidden>0</span>
           </button>
 
+          <button type="button" class="adm-nav__item" data-view="blog">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
+            </svg>
+            <span>Blog Posts</span>
+          </button>
+
           <button type="button" class="adm-nav__item" data-view="settings">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="3" />
@@ -307,6 +315,49 @@
         </section>
 
         <!-- ===============================================================
+             VIEW 3B: BLOG POSTS CMS
+             =============================================================== -->
+        <section id="view-blog" hidden>
+          <div class="adm-page-head">
+            <div>
+              <h1>Blog Posts</h1>
+              <p>Publish SEO-friendly Goa travel guides &amp; self-drive tips directly to the website.</p>
+            </div>
+            <button type="button" class="adm-btn adm-btn--primary" id="add-blog-btn">+ New Blog Post</button>
+          </div>
+
+          <div class="adm-panel" style="margin-bottom:1.15rem;padding:0.85rem 1rem;">
+            <div class="adm-toolbar" style="margin-bottom:0;grid-template-columns:1.8fr 1fr;">
+              <input type="search" id="blog-admin-search" class="adm-input" placeholder="Search post title, slug, or category..." />
+              <select id="blog-admin-filter" class="adm-select">
+                <option value="all">All Posts</option>
+                <option value="published">Published Only</option>
+                <option value="draft">Drafts Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="blog-feedback" style="font-size:0.86rem;font-weight:600;margin-bottom:0.85rem;"></div>
+          <div class="adm-panel">
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>SEO Slug</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adm-blog-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
              VIEW 4: SETTINGS
              =============================================================== -->
         <section id="view-settings" hidden>
@@ -376,6 +427,73 @@
           </div>
         </section>
       </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Blog Post Modal -->
+  <div class="adm-modal" id="blog-modal" aria-hidden="true">
+    <div class="adm-backdrop" data-close-blog-modal></div>
+    <div class="adm-modal__dialog">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.15rem;">
+        <h2 style="font-family:var(--adm-display);font-size:1.2rem;color:#0B3154;" id="blog-modal-title">New Blog Post</h2>
+        <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-close-blog-modal>&times;</button>
+      </div>
+
+      <form id="blog-form" class="adm-form-grid">
+        <input type="hidden" id="blog-id" />
+        <div class="adm-form-group adm-form-full">
+          <label for="blog-title">Post Title *</label>
+          <input type="text" id="blog-title" class="adm-input" required placeholder="e.g. Best Scenic Self-Drive Routes in North Goa" />
+        </div>
+        <div class="adm-form-group">
+          <label for="blog-slug">SEO URL Slug *</label>
+          <input type="text" id="blog-slug" class="adm-input" required placeholder="best-scenic-self-drive-routes-north-goa" />
+        </div>
+        <div class="adm-form-group">
+          <label for="blog-category">Category</label>
+          <select id="blog-category" class="adm-select">
+            <option value="Goa Travel Guide">Goa Travel Guide</option>
+            <option value="Road Trips">Road Trips</option>
+            <option value="Rental Tips">Rental Tips</option>
+            <option value="Fleet & Cars">Fleet &amp; Cars</option>
+          </select>
+        </div>
+        <div class="adm-form-group">
+          <label for="blog-published">Visibility</label>
+          <select id="blog-published" class="adm-select">
+            <option value="true">Published (Live on Website)</option>
+            <option value="false">Draft (Hidden)</option>
+          </select>
+        </div>
+        <div class="adm-form-group">
+          <label for="blog-cover-file">Upload Cover Image</label>
+          <input type="file" id="blog-cover-file" class="adm-input" accept=".jpg,.jpeg,.png,.webp" />
+        </div>
+        <div class="adm-form-group adm-form-full">
+          <label for="blog-cover">Cover Image URL / Path</label>
+          <input type="text" id="blog-cover" class="adm-input" value="assets/images/banners/twilight-road.webp" />
+        </div>
+        <div class="adm-form-group adm-form-full">
+          <label for="blog-excerpt">Short Excerpt (Summary)</label>
+          <textarea id="blog-excerpt" class="adm-textarea" rows="2" placeholder="Concise summary shown on the blog listing card..."></textarea>
+        </div>
+        <div class="adm-form-group adm-form-full">
+          <label for="blog-content">Article Content (supports ## Headings, ### Subheadings, **bold**, - lists)</label>
+          <textarea id="blog-content" class="adm-textarea" rows="6" required placeholder="## Heading&#10;&#10;Write your Goa travel guide here..."></textarea>
+        </div>
+        <div class="adm-form-group">
+          <label for="blog-meta-title">SEO Meta Title</label>
+          <input type="text" id="blog-meta-title" class="adm-input" placeholder="Optional custom SEO title (<= 60 chars)" />
+        </div>
+        <div class="adm-form-group">
+          <label for="blog-meta-desc">SEO Meta Description</label>
+          <input type="text" id="blog-meta-desc" class="adm-input" placeholder="Optional meta description (<= 155 chars)" />
+        </div>
+        <div class="adm-form-full" style="display:flex;justify-content:flex-end;gap:0.65rem;margin-top:0.4rem;">
+          <button type="button" class="adm-btn adm-btn--outline" data-close-blog-modal>Cancel</button>
+          <button type="submit" class="adm-btn adm-btn--primary">Save Blog Post</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -470,6 +588,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase-client.js?v=2"></script>
-  <script src="js/admin.js?v=5"></script>
+  <script src="js/admin.js?v=6"></script>
 </body>
 </html>

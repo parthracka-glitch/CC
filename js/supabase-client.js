@@ -88,12 +88,40 @@
     return data;
   }
 
+  async function fetchPublishedPosts() {
+    const sb = getClient();
+    if (!sb) return [];
+    const { data, error } = await sb
+      .from("blog_posts")
+      .select("*")
+      .eq("published", true)
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function fetchPostBySlug(slug) {
+    const sb = getClient();
+    if (!sb || !slug) return null;
+    const { data, error } = await sb
+      .from("blog_posts")
+      .select("*")
+      .eq("slug", slug)
+      .eq("published", true)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
   window.CarCastleSupabase = {
     SUPABASE_URL,
     getClient,
     formatVehicleRow,
     fetchPublicVehicles,
     submitPublicEnquiry,
-    fetchPublicSettings
+    fetchPublicSettings,
+    fetchPublishedPosts,
+    fetchPostBySlug
   };
 })();

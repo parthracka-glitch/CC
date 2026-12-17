@@ -60,7 +60,7 @@
   }
 
   function switchView(viewName) {
-    ["dashboard", "cars", "enquiries", "settings"].forEach((v) => {
+    ["dashboard", "cars", "enquiries", "blog", "settings"].forEach((v) => {
       const sec = document.getElementById(`view-${v}`);
       if (sec) sec.hidden = v !== viewName;
     });
@@ -407,6 +407,82 @@
     modal.classList.add("is-open");
   }
 
+  let allBlogPosts = [];
+
+  async function loadBlogPosts() {
+    const sb = getSb();
+    const tbody = document.getElementById("adm-blog-tbody");
+    if (!sb || !tbody) return;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748B;padding:1.5rem;">Loading blog posts...</td></tr>`;
+    const { data, error } = await sb
+      .from("blog_posts")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    allBlogPosts = data || [];
+    renderBlogTable();
+  }
+
+  function renderBlogTable() {
+    const tbody = document.getElementById("adm-blog-tbody");
+    if (!tbody) return;
+    const q = (document.getElementById("blog-admin-search")?.value || "").trim().toLowerCase();
+    const filter = document.getElementById("blog-admin-filter")?.value || "all";
+
+    const rows = allBlogPosts.filter((p) => {
+      if (filter === "published" && !p.published) return false;
+      if (filter === "draft" && p.published) return false;
+      if (q) {
+        const hay = `${p.title} ${p.slug} ${p.category}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748B;padding:1.5rem;">No blog posts found. Click "+ New Blog Post" to create one.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows
+      .map(
+        (p) => `
+      <tr>
+        <td><strong>${escapeHTML(p.title)}</strong></td>
+        <td>${escapeHTML(p.category)}</td>
+        <td><code style="font-size:0.76rem;color:#64748B;">${escapeHTML(p.slug)}</code></td>
+        <td>${formatDisplayDate(p.published_at || p.created_at)}</td>
+        <td><span class="status-pill ${p.published ? "status-pill--active" : "status-pill--inactive"}">${p.published ? "Published" : "Draft"}</span></td>
+        <td>
+          <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+            <a href="/blog-post.html?slug=${encodeURIComponent(p.slug)}" target="_blank" rel="noopener" class="adm-btn adm-btn--outline adm-btn--sm">View</a>
+            <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-edit-blog="${escapeHTML(p.id)}">Edit</button>
+            <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-toggle-blog="${escapeHTML(p.id)}">${p.published ? "Unpublish" : "Publish"}</button>
+            <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-delete-blog="${escapeHTML(p.id)}">Delete</button>
+          </div>
+        </td>
+      </tr>`
+      )
+      .join("");
+  }
+
+  function openBlogModal(post = null) {
+    const modal = document.getElementById("blog-modal");
+    if (!modal) return;
+    document.getElementById("blog-modal-title").textContent = post ? `Edit: ${post.title}` : "New Blog Post";
+    document.getElementById("blog-id").value = post ? post.id : "";
+    document.getElementById("blog-title").value = post ? post.title : "";
+    document.getElementById("blog-slug").value = post ? post.slug : "";
+    document.getElementById("blog-category").value = post ? post.category : "Goa Travel Guide";
+    document.getElementById("blog-published").value = post ? String(Boolean(post.published)) : "true";
+    document.getElementById("blog-cover").value = post ? post.cover_image : "assets/images/banners/twilight-road.webp";
+    document.getElementById("blog-excerpt").value = post ? post.excerpt : "";
+    document.getElementById("blog-content").value = post ? post.content : "";
+    document.getElementById("blog-meta-title").value = post ? post.meta_title : "";
+    document.getElementById("blog-meta-desc").value = post ? post.meta_description : "";
+    modal.classList.add("is-open");
+  }
+
   async function loadSettings() {
     const sb = getSb();
     if (!sb) return;
@@ -649,6 +725,124 @@
       }
     });
 
+    // Blog CMS
+    document.getElementById("add-blog-btn")?.addEventListener("click", () => openBlogModal(null));
+    document.querySelectorAll("[data-close-blog-modal]").forEach((el) => {
+      el.addEventListener("click", () => document.getElementById("blog-modal")?.classList.remove("is-open"));
+    });
+    document.getElementById("blog-admin-search")?.addEventListener("input", renderBlogTable);
+    document.getElementById("blog-admin-filter")?.addEventListener("change", renderBlogTable);
+
+    document.getElementById("blog-title")?.addEventListener("input", (e) => {
+      if (document.getElementById("blog-id").value) return;
+      const slug = e.target.value
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+      document.getElementById("blog-slug").value = slug;
+    });
+
+    document.getElementById("blog-cover-file")?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      const sb = getSb();
+      if (!file || !sb) return;
+      const ext = (file.name.split(".").pop() || "webp").toLowerCase();
+      const filePath = `blog/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await sb.storage.from("car-images").upload(filePath, file, { upsert: true });
+      if (error) {
+        showGlobalStatus(`Cover upload failed: ${error.message}`, true);
+        return;
+      }
+      const { data: pub } = sb.storage.from("car-images").getPublicUrl(filePath);
+      if (pub?.publicUrl) {
+        document.getElementById("blog-cover").value = pub.publicUrl;
+        showGlobalStatus("Blog cover uploaded to Supabase Storage.");
+      }
+    });
+
+    document.getElementById("blog-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const sb = getSb();
+      if (!sb) return;
+      const id = document.getElementById("blog-id").value;
+      const fb = document.getElementById("blog-feedback");
+      const title = document.getElementById("blog-title").value.trim();
+      const slug = document.getElementById("blog-slug").value
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+      const isPublished = document.getElementById("blog-published").value === "true";
+
+      const row = {
+        title,
+        slug,
+        category: document.getElementById("blog-category").value,
+        published: isPublished,
+        published_at: isPublished ? new Date().toISOString() : null,
+        cover_image: document.getElementById("blog-cover").value.trim() || "assets/images/banners/twilight-road.webp",
+        excerpt: document.getElementById("blog-excerpt").value.trim(),
+        content: document.getElementById("blog-content").value.trim(),
+        meta_title: document.getElementById("blog-meta-title").value.trim() || `${title} | The Car Castle Goa`,
+        meta_description: document.getElementById("blog-meta-desc").value.trim() || document.getElementById("blog-excerpt").value.trim(),
+        updated_at: new Date().toISOString()
+      };
+
+      try {
+        if (id) {
+          const { error } = await sb.from("blog_posts").update(row).eq("id", id);
+          if (error) throw error;
+          fb.style.color = "#16A36A";
+          fb.textContent = `Updated blog post "${title}".`;
+        } else {
+          const { error } = await sb.from("blog_posts").insert(row);
+          if (error) throw error;
+          fb.style.color = "#16A36A";
+          fb.textContent = `Published "${title}" to the website blog!`;
+        }
+        document.getElementById("blog-modal")?.classList.remove("is-open");
+        await loadBlogPosts();
+      } catch (err) {
+        fb.style.color = "#B91C1C";
+        fb.textContent = err.message;
+      }
+    });
+
+    document.getElementById("adm-blog-tbody")?.addEventListener("click", async (e) => {
+      const sb = getSb();
+      if (!sb) return;
+      const editBtn = e.target.closest("[data-edit-blog]");
+      if (editBtn) {
+        const post = allBlogPosts.find((p) => String(p.id) === editBtn.getAttribute("data-edit-blog"));
+        if (post) openBlogModal(post);
+        return;
+      }
+      const toggleBtn = e.target.closest("[data-toggle-blog]");
+      if (toggleBtn) {
+        const post = allBlogPosts.find((p) => String(p.id) === toggleBtn.getAttribute("data-toggle-blog"));
+        if (!post) return;
+        const nextPub = !post.published;
+        const { error } = await sb
+          .from("blog_posts")
+          .update({
+            published: nextPub,
+            published_at: nextPub ? post.published_at || new Date().toISOString() : null,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", post.id);
+        if (error) return showGlobalStatus(error.message, true);
+        await loadBlogPosts();
+        return;
+      }
+      const delBtn = e.target.closest("[data-delete-blog]");
+      if (delBtn) {
+        if (!confirm("Delete this blog post permanently?")) return;
+        const { error } = await sb.from("blog_posts").delete().eq("id", delBtn.getAttribute("data-delete-blog"));
+        if (error) return showGlobalStatus(error.message, true);
+        await loadBlogPosts();
+      }
+    });
+
     // Settings Forms
     document.getElementById("settings-business-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -724,7 +918,7 @@
 
     // 3. Load live Supabase data
     try {
-      await Promise.all([loadVehicles(), loadEnquiries(), loadSettings()]);
+      await Promise.all([loadVehicles(), loadEnquiries(), loadBlogPosts(), loadSettings()]);
     } catch (err) {
       showGlobalStatus(err.message, true);
     }
