@@ -432,11 +432,12 @@
       year: "numeric"
     });
 
-    document.querySelectorAll("[data-view]").forEach((btn) => {
-      btn.addEventListener("click", () => switchView(btn.getAttribute("data-view")));
-    });
-
     document.addEventListener("click", (e) => {
+      const navBtn = e.target.closest("[data-view]");
+      if (navBtn) {
+        switchView(navBtn.getAttribute("data-view"));
+        return;
+      }
       const jump = e.target.closest("[data-jump-view]");
       if (jump) {
         const dd = document.getElementById("adm-profile-dropdown");
