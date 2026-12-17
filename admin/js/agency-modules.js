@@ -248,6 +248,10 @@
       document.getElementById("trk-gads-lbl").value = trk.google_ads_conversion_label || "";
       document.getElementById("trk-gsc").value = trk.gsc_verification || "";
       document.getElementById("trk-pixel").value = trk.meta_pixel_id || "";
+      const capiChk = document.getElementById("trk-capi-enabled");
+      if (capiChk) capiChk.checked = Boolean(trk.capi_enabled);
+      const consentChk = document.getElementById("trk-consent-required");
+      if (consentChk) consentChk.checked = Boolean(trk.consent_required);
     }
 
     const events = evs || [];
@@ -497,6 +501,8 @@
         google_ads_conversion_label: document.getElementById("trk-gads-lbl").value.trim(),
         gsc_verification: document.getElementById("trk-gsc").value.trim(),
         meta_pixel_id: document.getElementById("trk-pixel").value.trim(),
+        capi_enabled: Boolean(document.getElementById("trk-capi-enabled")?.checked),
+        consent_required: Boolean(document.getElementById("trk-consent-required")?.checked),
         updated_at: new Date().toISOString()
       });
       await logAudit("update_tracking_settings", "tracking_settings", "global");

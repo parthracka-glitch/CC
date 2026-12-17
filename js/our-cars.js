@@ -124,6 +124,14 @@
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+
+    if (target) {
+      window.CarCastleTracking?.trackEvent(
+        "view_vehicle",
+        { vehicle_id: target.id, vehicle_name: target.name, category: target.category },
+        `view_vehicle:${target.id}`
+      );
+    }
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
@@ -367,9 +375,14 @@
 
     // WhatsApp Enquiry submission + Save to Backend DB
     const form = document.getElementById("vehicle-enquiry-form");
+    let isSubmittingEnquiry = false;
+    form?.addEventListener("focusin", () => {
+      window.CarCastleTracking?.trackEvent("form_start", { form_id: "vehicle-enquiry-form" }, "form_start:vehicle-enquiry-form");
+    }, { once: true });
+
     form?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!booking) return;
+      if (!booking || isSubmittingEnquiry) return;
       const vehicle = vehicles.find((v) => String(v.id) === String(vSelect?.value) || v.slug === vSelect?.value);
       const location = locSelect?.value || "Goa";
       const pickupDate = pickupInput?.value || "";
@@ -400,6 +413,9 @@
         }
         return;
       }
+
+      isSubmittingEnquiry = true;
+      setTimeout(() => { isSubmittingEnquiry = false; }, 10000);
 
       try {
         await window.CarCastleSupabase?.submitPublicEnquiry({

@@ -541,6 +541,10 @@
                 <div class="adm-form-group"><label for="trk-gads-lbl">Google Ads Conv. Label</label><input type="text" id="trk-gads-lbl" class="adm-input" placeholder="Conversion Label" /></div>
                 <div class="adm-form-group"><label for="trk-gsc">Google Search Console Code</label><input type="text" id="trk-gsc" class="adm-input" placeholder="Verification meta content" /></div>
                 <div class="adm-form-group"><label for="trk-pixel">Meta Pixel ID</label><input type="text" id="trk-pixel" class="adm-input" placeholder="123456789012345" /></div>
+                <div class="adm-form-group adm-form-full" style="display:flex;flex-wrap:wrap;gap:1.25rem;flex-direction:row;align-items:center;">
+                  <label style="display:inline-flex;align-items:center;gap:0.45rem;cursor:pointer;"><input type="checkbox" id="trk-capi-enabled" /> <span>Enable Server Meta CAPI</span></label>
+                  <label style="display:inline-flex;align-items:center;gap:0.45rem;cursor:pointer;"><input type="checkbox" id="trk-consent-required" /> <span>Require Cookie Consent Before Tracking</span></label>
+                </div>
               </div>
               <p style="font-size:0.78rem;color:#64748B;margin:0.5rem 0 0.85rem;">Note: Meta CAPI access token is stored strictly on Render (<code>META_CAPI_TOKEN</code>), never in frontend code.</p>
               <button type="submit" class="adm-btn adm-btn--primary">Save Tracking Configuration</button>

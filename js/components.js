@@ -589,8 +589,14 @@
 
     const bookingForm = document.getElementById("modal-booking-form");
     if (bookingForm) {
+      let isSubmittingBooking = false;
+      bookingForm.addEventListener("focusin", () => {
+        window.CarCastleTracking?.trackEvent("form_start", { form_id: "modal-booking-form" }, "form_start:modal-booking-form");
+      }, { once: true });
+
       bookingForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (isSubmittingBooking) return;
         const name = document.getElementById("modal-name")?.value.trim();
         const phone = document.getElementById("modal-phone")?.value.trim();
         const email = document.getElementById("modal-email")?.value.trim() || "";
@@ -627,6 +633,9 @@
           }
           return;
         }
+
+        isSubmittingBooking = true;
+        setTimeout(() => { isSubmittingBooking = false; }, 10000);
 
         const car = (window.CAR_CASTLE_DATA?.cars || []).find((c) => c.id === carId);
         try {
