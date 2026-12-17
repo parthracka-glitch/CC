@@ -235,10 +235,10 @@
     const sb = getSb();
     if (!sb) return;
 
-    const [{ data: trk }, { data: evs }, { data: enqs }] = await Promise.all([
+    const [{ data: trk }, { data: evs }, { data: enqSummary }] = await Promise.all([
       sb.from("tracking_settings").select("*").eq("key", "global").maybeSingle(),
       sb.from("marketing_events").select("*").order("created_at", { ascending: false }).limit(500),
-      sb.from("enquiries").select("status, utm_source, utm_campaign, confirmed_revenue")
+      sb.rpc("get_marketing_enquiry_summary")
     ]);
 
     if (trk) {
@@ -255,14 +255,15 @@
     }
 
     const events = evs || [];
-    const enquiries = enqs || [];
+    const summaryRows = enqSummary || [];
     const pageViews = events.filter((e) => e.event_name === "page_view").length;
     const contactClicks = events.filter((e) => e.event_name === "whatsapp_click" || e.event_name === "phone_click").length;
-    const confirmedBookings = enquiries.filter((e) => e.status === "Confirmed" || e.status === "Completed").length;
+    const totalLeads = summaryRows.reduce((acc, r) => acc + Number(r.total_enquiries || 0), 0);
+    const confirmedBookings = summaryRows.reduce((acc, r) => acc + Number(r.confirmed_count || 0), 0);
 
     document.getElementById("an-pageviews").textContent = pageViews;
     document.getElementById("an-wa-clicks").textContent = contactClicks;
-    document.getElementById("an-leads").textContent = `${enquiries.length} / ${confirmedBookings}`;
+    document.getElementById("an-leads").textContent = `${totalLeads} / ${confirmedBookings}`;
 
     const bySource = {};
     events.forEach((e) => {
@@ -270,10 +271,10 @@
       bySource[key] = bySource[key] || { events: 0, enquiries: 0 };
       bySource[key].events += 1;
     });
-    enquiries.forEach((q) => {
+    summaryRows.forEach((q) => {
       const key = `${q.utm_source || "direct"} / ${q.utm_campaign || "none"}`;
       bySource[key] = bySource[key] || { events: 0, enquiries: 0 };
-      bySource[key].enquiries += 1;
+      bySource[key].enquiries += Number(q.total_enquiries || 0);
     });
 
     const srcTbody = document.getElementById("an-source-tbody");
