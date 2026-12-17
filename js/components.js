@@ -190,19 +190,25 @@
       }
 
       // Sync homepage category starting prices from live Supabase vehicles
-      const liveVehicles = await sbApi.fetchPublicVehicles({ availableOnly: true });
-      if (Array.isArray(liveVehicles) && liveVehicles.length > 0 && window.CAR_CASTLE_DATA?.cars) {
-        window.CAR_CASTLE_DATA.cars.forEach((catCard) => {
-          const catKey = catCard.id === "premium-suvs" ? "premium" : catCard.id;
-          const matching = liveVehicles.filter((v) => v.category === catKey && v.dailyPrice > 0);
-          if (matching.length > 0) {
-            const minPrice = Math.min(...matching.map((v) => v.dailyPrice));
-            catCard.pricePerDay = minPrice;
-            catCard.priceLabel = `From ₹${minPrice.toLocaleString("en-IN")}/day`;
-          }
-        });
-        renderCarCards();
-      }
+      const syncPrices = async () => {
+        const liveVehicles = await sbApi.fetchPublicVehicles({ availableOnly: true });
+        if (Array.isArray(liveVehicles) && liveVehicles.length > 0 && window.CAR_CASTLE_DATA?.cars) {
+          window.CAR_CASTLE_DATA.cars.forEach((catCard) => {
+            const catKey = catCard.id === "premium-suvs" ? "premium" : catCard.id;
+            const matching = liveVehicles.filter((v) => v.category === catKey && v.dailyPrice > 0);
+            if (matching.length > 0) {
+              const minPrice = Math.min(...matching.map((v) => v.dailyPrice));
+              catCard.pricePerDay = minPrice;
+              catCard.priceLabel = `From ₹${minPrice.toLocaleString("en-IN")}/day`;
+            }
+          });
+          renderCarCards();
+        }
+      };
+      await syncPrices();
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") syncPrices().catch(() => {});
+      });
     } catch (_) {
       // Offline / static fallback
     }

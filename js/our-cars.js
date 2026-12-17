@@ -143,15 +143,38 @@
 
     // Populate modal selects
     const vSelect = document.getElementById("vm-vehicle-select");
-    if (vSelect) {
-      vSelect.innerHTML = vehicles
+    function populateVehicleSelect(list) {
+      if (!vSelect) return;
+      const prev = vSelect.value;
+      vSelect.innerHTML = list
         .map((v) => `<option value="${escapeHTML(v.id)}">${escapeHTML(v.name)} (${escapeHTML(v.priceLabel)})</option>`)
         .join("");
+      if (prev) vSelect.value = prev;
+    }
+
+    if (vSelect) {
+      populateVehicleSelect(vehicles);
       vSelect.addEventListener("change", () => {
-        const chosen = vehicles.find((v) => String(v.id) === String(vSelect.value));
+        const chosen = (window.CAR_CASTLE_VEHICLES || vehicles).find((v) => String(v.id) === String(vSelect.value));
         updateModalPreview(chosen);
       });
     }
+
+    // Re-sync live prices/availability from Supabase when returning to this tab
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const fresh = await window.CarCastleSupabase?.fetchPublicVehicles({ availableOnly: true });
+        if (Array.isArray(fresh)) {
+          vehicles = fresh;
+          window.CAR_CASTLE_VEHICLES = fresh;
+          populateVehicleSelect(fresh);
+          renderFleet20(activeCategory);
+        }
+      } catch (_) {
+        // Ignore transient network errors
+      }
+    });
 
     const locSelect = document.getElementById("vm-location");
     if (locSelect && config?.pickupLocations) {
