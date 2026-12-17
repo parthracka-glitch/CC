@@ -408,6 +408,68 @@
   }
 
   let allBlogPosts = [];
+  const DEFAULT_BLOG_CATEGORIES = ["Goa Travel Guide", "Road Trips", "Rental Tips", "Fleet & Cars"];
+  let blogCategories = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("car_castle_blog_categories") || "[]");
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+    } catch (_) {}
+    return [...DEFAULT_BLOG_CATEGORIES];
+  })();
+
+  function saveBlogCategories() {
+    try {
+      localStorage.setItem("car_castle_blog_categories", JSON.stringify(blogCategories));
+    } catch (_) {}
+  }
+
+  function renderBlogCategories() {
+    const chips = document.getElementById("blog-cat-chips");
+    const catSelect = document.getElementById("blog-category");
+    const filterSelect = document.getElementById("blog-admin-cat-filter");
+    const allCats = [...new Set([...blogCategories, ...allBlogPosts.map((p) => p.category).filter(Boolean)])];
+
+    if (chips) {
+      chips.innerHTML = allCats
+        .map(
+          (c) =>
+            `<span class="adm-cat-chip">${escapeHTML(c)}${
+              allCats.length > 1
+                ? `<button type="button" data-remove-blog-cat="${escapeHTML(c)}" aria-label="Remove ${escapeHTML(c)}">&times;</button>`
+                : ""
+            }</span>`
+        )
+        .join("");
+    }
+    if (catSelect) {
+      const prev = catSelect.value;
+      catSelect.innerHTML = allCats.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
+      if (prev && allCats.includes(prev)) catSelect.value = prev;
+    }
+    if (filterSelect) {
+      const prevF = filterSelect.value || "all";
+      filterSelect.innerHTML = [
+        '<option value="all">All Categories</option>',
+        ...allCats.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`)
+      ].join("");
+      filterSelect.value = prevF;
+    }
+  }
+
+  function markdownToHtmlIfNeeded(raw) {
+    const str = String(raw || "").trim();
+    if (!str) return "<p></p>";
+    if (/<[a-z][\s\S]*>/i.test(str)) return str;
+    return str
+      .split(/\r?\n\r?\n/)
+      .map((block) => {
+        const b = block.trim();
+        if (b.startsWith("### ")) return `<h3>${escapeHTML(b.slice(4))}</h3>`;
+        if (b.startsWith("## ")) return `<h2>${escapeHTML(b.slice(3))}</h2>`;
+        return `<p>${escapeHTML(b).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br/>")}</p>`;
+      })
+      .join("");
+  }
 
   async function loadBlogPosts() {
     const sb = getSb();
@@ -420,6 +482,7 @@
       .order("created_at", { ascending: false });
     if (error) throw error;
     allBlogPosts = data || [];
+    renderBlogCategories();
     renderBlogTable();
   }
 
@@ -427,13 +490,15 @@
     const tbody = document.getElementById("adm-blog-tbody");
     if (!tbody) return;
     const q = (document.getElementById("blog-admin-search")?.value || "").trim().toLowerCase();
+    const catFilter = document.getElementById("blog-admin-cat-filter")?.value || "all";
     const filter = document.getElementById("blog-admin-filter")?.value || "all";
 
     const rows = allBlogPosts.filter((p) => {
+      if (catFilter !== "all" && p.category !== catFilter) return false;
       if (filter === "published" && !p.published) return false;
       if (filter === "draft" && p.published) return false;
       if (q) {
-        const hay = `${p.title} ${p.slug} ${p.category}`.toLowerCase();
+        const hay = `${p.title} ${p.slug} ${p.category} ${p.focus_keyword || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -469,17 +534,23 @@
   function openBlogModal(post = null) {
     const modal = document.getElementById("blog-modal");
     if (!modal) return;
+    renderBlogCategories();
     document.getElementById("blog-modal-title").textContent = post ? `Edit: ${post.title}` : "New Blog Post";
     document.getElementById("blog-id").value = post ? post.id : "";
     document.getElementById("blog-title").value = post ? post.title : "";
     document.getElementById("blog-slug").value = post ? post.slug : "";
-    document.getElementById("blog-category").value = post ? post.category : "Goa Travel Guide";
+    if (post?.category) document.getElementById("blog-category").value = post.category;
+    document.getElementById("blog-author").value = post ? (post.author_name || "The Car Castle Goa") : "The Car Castle Goa";
     document.getElementById("blog-published").value = post ? String(Boolean(post.published)) : "true";
     document.getElementById("blog-cover").value = post ? post.cover_image : "assets/images/banners/twilight-road.webp";
+    document.getElementById("blog-image-alt").value = post ? (post.image_alt || "") : "";
     document.getElementById("blog-excerpt").value = post ? post.excerpt : "";
-    document.getElementById("blog-content").value = post ? post.content : "";
+    document.getElementById("blog-rte-editor").innerHTML = post ? markdownToHtmlIfNeeded(post.content) : "<p></p>";
+    document.getElementById("blog-focus-keyword").value = post ? (post.focus_keyword || "") : "";
+    document.getElementById("blog-secondary-keywords").value = post ? (post.secondary_keywords || "") : "";
     document.getElementById("blog-meta-title").value = post ? post.meta_title : "";
     document.getElementById("blog-meta-desc").value = post ? post.meta_description : "";
+    document.getElementById("blog-canonical-url").value = post ? (post.canonical_url || "") : "";
     modal.classList.add("is-open");
   }
 
@@ -725,13 +796,59 @@
       }
     });
 
-    // Blog CMS
+    // Blog CMS & Category Manager
+    renderBlogCategories();
     document.getElementById("add-blog-btn")?.addEventListener("click", () => openBlogModal(null));
     document.querySelectorAll("[data-close-blog-modal]").forEach((el) => {
       el.addEventListener("click", () => document.getElementById("blog-modal")?.classList.remove("is-open"));
     });
+    document.querySelectorAll("[data-close-preview-modal]").forEach((el) => {
+      el.addEventListener("click", () => document.getElementById("blog-preview-modal")?.classList.remove("is-open"));
+    });
     document.getElementById("blog-admin-search")?.addEventListener("input", renderBlogTable);
+    document.getElementById("blog-admin-cat-filter")?.addEventListener("change", renderBlogTable);
     document.getElementById("blog-admin-filter")?.addEventListener("change", renderBlogTable);
+
+    document.getElementById("add-blog-cat-btn")?.addEventListener("click", () => {
+      const inp = document.getElementById("new-blog-cat-input");
+      const val = (inp?.value || "").trim();
+      if (!val) return;
+      if (!blogCategories.includes(val)) {
+        blogCategories.push(val);
+        saveBlogCategories();
+        renderBlogCategories();
+      }
+      inp.value = "";
+    });
+
+    document.getElementById("blog-cat-chips")?.addEventListener("click", (e) => {
+      const rm = e.target.closest("[data-remove-blog-cat]");
+      if (!rm) return;
+      const cat = rm.getAttribute("data-remove-blog-cat");
+      blogCategories = blogCategories.filter((c) => c !== cat);
+      saveBlogCategories();
+      renderBlogCategories();
+    });
+
+    // Rich Text Editor Toolbar
+    document.getElementById("blog-rte-toolbar")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-rte-cmd], [data-rte-action]");
+      if (!btn) return;
+      const editor = document.getElementById("blog-rte-editor");
+      editor?.focus();
+      const cmd = btn.getAttribute("data-rte-cmd");
+      const val = btn.getAttribute("data-rte-val");
+      const action = btn.getAttribute("data-rte-action");
+      if (cmd) {
+        document.execCommand(cmd, false, val || null);
+      } else if (action === "link") {
+        const url = prompt("Enter URL (e.g. https://thecarcastle.com/our-cars.html):");
+        if (url) document.execCommand("createLink", false, url);
+      } else if (action === "image") {
+        const imgUrl = prompt("Enter Image URL:");
+        if (imgUrl) document.execCommand("insertImage", false, imgUrl);
+      }
+    });
 
     document.getElementById("blog-title")?.addEventListener("input", (e) => {
       if (document.getElementById("blog-id").value) return;
@@ -760,8 +877,27 @@
       }
     });
 
-    document.getElementById("blog-form")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    // Preview Article Modal
+    document.getElementById("blog-preview-btn")?.addEventListener("click", () => {
+      const title = document.getElementById("blog-title").value.trim() || "Untitled Article";
+      const cover = document.getElementById("blog-cover").value.trim() || "assets/images/banners/twilight-road.webp";
+      const imgSrc = /^https?:\/\//i.test(cover) ? cover : `/${cover.replace(/^\//, "")}`;
+      const alt = document.getElementById("blog-image-alt").value.trim() || title;
+      const cat = document.getElementById("blog-category").value;
+      const author = document.getElementById("blog-author").value.trim() || "The Car Castle Goa";
+      const html = document.getElementById("blog-rte-editor").innerHTML;
+
+      const body = document.getElementById("blog-preview-body");
+      body.innerHTML = `
+        <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(alt)}" style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;margin-bottom:1rem;" />
+        <p style="font-size:0.8rem;font-weight:700;color:#168BCB;margin-bottom:0.35rem;">${escapeHTML(cat)} &bull; By ${escapeHTML(author)}</p>
+        <h1 style="font-family:var(--adm-display);font-size:1.55rem;color:#0B3154;margin-bottom:0.9rem;">${escapeHTML(title)}</h1>
+        <div class="adm-rte-editor" style="border:none;padding:0;max-height:none;">${html}</div>
+      `;
+      document.getElementById("blog-preview-modal")?.classList.add("is-open");
+    });
+
+    async function saveBlogPost(forcePublished = null) {
       const sb = getSb();
       if (!sb) return;
       const id = document.getElementById("blog-id").value;
@@ -772,19 +908,32 @@
         .toLowerCase()
         .replace(/[^a-z0-9-]+/g, "-")
         .replace(/(^-|-$)/g, "");
-      const isPublished = document.getElementById("blog-published").value === "true";
+      const contentHtml = document.getElementById("blog-rte-editor").innerHTML.trim();
+
+      if (!title || !slug || !contentHtml || contentHtml === "<p></p>") {
+        fb.style.color = "#B91C1C";
+        fb.textContent = "Title, URL slug, and article content are required.";
+        return;
+      }
+
+      const isPublished = forcePublished !== null ? forcePublished : document.getElementById("blog-published").value === "true";
 
       const row = {
         title,
         slug,
-        category: document.getElementById("blog-category").value,
+        category: document.getElementById("blog-category").value || "Goa Travel Guide",
+        author_name: document.getElementById("blog-author").value.trim() || "The Car Castle Goa",
         published: isPublished,
         published_at: isPublished ? new Date().toISOString() : null,
         cover_image: document.getElementById("blog-cover").value.trim() || "assets/images/banners/twilight-road.webp",
+        image_alt: document.getElementById("blog-image-alt").value.trim(),
         excerpt: document.getElementById("blog-excerpt").value.trim(),
-        content: document.getElementById("blog-content").value.trim(),
+        content: contentHtml,
+        focus_keyword: document.getElementById("blog-focus-keyword").value.trim(),
+        secondary_keywords: document.getElementById("blog-secondary-keywords").value.trim(),
         meta_title: document.getElementById("blog-meta-title").value.trim() || `${title} | The Car Castle Goa`,
         meta_description: document.getElementById("blog-meta-desc").value.trim() || document.getElementById("blog-excerpt").value.trim(),
+        canonical_url: document.getElementById("blog-canonical-url").value.trim() || `https://thecarcastle.com/blog/${slug}`,
         updated_at: new Date().toISOString()
       };
 
@@ -798,7 +947,7 @@
           const { error } = await sb.from("blog_posts").insert(row);
           if (error) throw error;
           fb.style.color = "#16A36A";
-          fb.textContent = `Published "${title}" to the website blog!`;
+          fb.textContent = isPublished ? `Published "${title}" to the website blog!` : `Saved "${title}" as draft.`;
         }
         document.getElementById("blog-modal")?.classList.remove("is-open");
         await loadBlogPosts();
@@ -806,6 +955,12 @@
         fb.style.color = "#B91C1C";
         fb.textContent = err.message;
       }
+    }
+
+    document.getElementById("blog-save-draft-btn")?.addEventListener("click", () => saveBlogPost(false));
+    document.getElementById("blog-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveBlogPost(null);
     });
 
     document.getElementById("adm-blog-tbody")?.addEventListener("click", async (e) => {
@@ -916,7 +1071,12 @@
       return;
     }
 
-    // 3. Load live Supabase data
+    // 3. Open /admin/blog directly if requested via route or query
+    if (window.location.pathname === "/admin/blog" || new URLSearchParams(window.location.search).get("view") === "blog") {
+      switchView("blog");
+    }
+
+    // 4. Load live Supabase data
     try {
       await Promise.all([loadVehicles(), loadEnquiries(), loadBlogPosts(), loadSettings()]);
     } catch (err) {

@@ -42,9 +42,13 @@
     return match ? decodeURIComponent(match[1]) : "";
   }
 
-  // Safe Markdown-lite renderer (H2, H3, bold, lists, paragraphs)
+  // Render rich HTML from RTE or Markdown-lite from seeded posts
   function renderArticleMarkdown(raw) {
-    const lines = String(raw || "").split(/\r?\n/);
+    const str = String(raw || "").trim();
+    if (/<(p|h2|h3|ul|ol|div|strong|em|a|img)\b/i.test(str)) {
+      return str.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "");
+    }
+    const lines = str.split(/\r?\n/);
     const out = [];
     let inUl = false;
     let inOl = false;
@@ -114,7 +118,7 @@
   function injectSeoMetadata(post) {
     const title = post.meta_title || `${post.title} | The Car Castle Goa`;
     const desc = post.meta_description || post.excerpt || "Self-drive car rental travel guide for Goa.";
-    const canonicalUrl = `https://thecarcastle.com/blog/${encodeURIComponent(post.slug)}`;
+    const canonicalUrl = post.canonical_url || `https://thecarcastle.com/blog/${encodeURIComponent(post.slug)}`;
     const imageUrl = resolveImageUrl(post.cover_image);
     const fullImage = /^https?:\/\//i.test(imageUrl)
       ? imageUrl
@@ -324,7 +328,7 @@
 
       container.innerHTML = `
         <article class="article-card">
-          <img src="${escapeHTML(resolveImageUrl(post.cover_image))}" alt="${escapeHTML(post.title)}" class="article-cover" onerror="this.onerror=null;this.src='/assets/images/banners/twilight-road.webp';" />
+          <img src="${escapeHTML(resolveImageUrl(post.cover_image))}" alt="${escapeHTML(post.image_alt || post.title)}" class="article-cover" onerror="this.onerror=null;this.src='/assets/images/banners/twilight-road.webp';" />
           <div class="article-body">
             <div class="article-meta">
               <span class="article-cat">${escapeHTML(post.category)}</span>

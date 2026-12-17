@@ -17,6 +17,7 @@ const authRoutes = require("./routes/auth");
 const vehicleRoutes = require("./routes/vehicles");
 const enquiryRoutes = require("./routes/enquiries");
 const settingsRoutes = require("./routes/settings");
+const blogRoutes = require("./routes/blog");
 
 const app = express();
 const PORT = process.env.PORT || 8123;
@@ -63,12 +64,16 @@ app.use("/api/vehicles", vehicleRoutes);
 app.post("/api/enquiries", enquiryLimiter);
 app.use("/api/enquiries", enquiryRoutes);
 app.use("/api/settings", settingsRoutes);
+app.use("/api/blog", blogRoutes);
 
 // Clean public blog routes (/blog and /blog/:slug)
 app.get("/blog", (_req, res) => res.sendFile(path.join(ROOT_DIR, "blog.html")));
 app.get("/blog/:slug", (_req, res) => res.sendFile(path.join(ROOT_DIR, "blog-post.html")));
 
 // Protect Admin HTML routes before serving static /admin files
+app.get("/admin/blog", requireAdminPage, (_req, res) =>
+  res.sendFile(path.join(ROOT_DIR, "admin", "index.html"))
+);
 app.use("/admin", requireAdminPage, express.static(path.join(ROOT_DIR, "admin")));
 
 // Serve public static website

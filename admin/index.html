@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/admin.css?v=4" />
+  <link rel="stylesheet" href="css/admin.css?v=5" />
 </head>
 <body>
   <div class="adm-shell">
@@ -326,14 +326,25 @@
             <button type="button" class="adm-btn adm-btn--primary" id="add-blog-btn">+ New Blog Post</button>
           </div>
 
-          <div class="adm-panel" style="margin-bottom:1.15rem;padding:0.85rem 1rem;">
-            <div class="adm-toolbar" style="margin-bottom:0;grid-template-columns:1.8fr 1fr;">
-              <input type="search" id="blog-admin-search" class="adm-input" placeholder="Search post title, slug, or category..." />
+          <div class="adm-panel" style="margin-bottom:1.15rem;padding:0.95rem 1.1rem;">
+            <div class="adm-toolbar" style="margin-bottom:0.85rem;grid-template-columns:1.5fr 1fr 1fr;">
+              <input type="search" id="blog-admin-search" class="adm-input" placeholder="Search post title, slug, or keyword..." />
+              <select id="blog-admin-cat-filter" class="adm-select">
+                <option value="all">All Categories</option>
+              </select>
               <select id="blog-admin-filter" class="adm-select">
-                <option value="all">All Posts</option>
+                <option value="all">All Statuses</option>
                 <option value="published">Published Only</option>
                 <option value="draft">Drafts Only</option>
               </select>
+            </div>
+            <div class="adm-cat-manager">
+              <span style="font-size:0.8rem;font-weight:700;color:#0B3154;">Categories:</span>
+              <div id="blog-cat-chips" class="adm-cat-chips"></div>
+              <div class="adm-cat-add">
+                <input type="text" id="new-blog-cat-input" class="adm-input" placeholder="New category..." style="padding:0.32rem 0.65rem;font-size:0.8rem;width:155px;" />
+                <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="add-blog-cat-btn">+ Add</button>
+              </div>
             </div>
           </div>
 
@@ -433,7 +444,7 @@
   <!-- Add / Edit Blog Post Modal -->
   <div class="adm-modal" id="blog-modal" aria-hidden="true">
     <div class="adm-backdrop" data-close-blog-modal></div>
-    <div class="adm-modal__dialog">
+    <div class="adm-modal__dialog" style="max-width:820px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.15rem;">
         <h2 style="font-family:var(--adm-display);font-size:1.2rem;color:#0B3154;" id="blog-modal-title">New Blog Post</h2>
         <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-close-blog-modal>&times;</button>
@@ -442,58 +453,100 @@
       <form id="blog-form" class="adm-form-grid">
         <input type="hidden" id="blog-id" />
         <div class="adm-form-group adm-form-full">
-          <label for="blog-title">Post Title *</label>
+          <label for="blog-title">Blog Title *</label>
           <input type="text" id="blog-title" class="adm-input" required placeholder="e.g. Best Scenic Self-Drive Routes in North Goa" />
         </div>
         <div class="adm-form-group">
-          <label for="blog-slug">SEO URL Slug *</label>
+          <label for="blog-slug">URL Slug *</label>
           <input type="text" id="blog-slug" class="adm-input" required placeholder="best-scenic-self-drive-routes-north-goa" />
         </div>
         <div class="adm-form-group">
           <label for="blog-category">Category</label>
-          <select id="blog-category" class="adm-select">
-            <option value="Goa Travel Guide">Goa Travel Guide</option>
-            <option value="Road Trips">Road Trips</option>
-            <option value="Rental Tips">Rental Tips</option>
-            <option value="Fleet & Cars">Fleet &amp; Cars</option>
-          </select>
+          <select id="blog-category" class="adm-select"></select>
         </div>
         <div class="adm-form-group">
-          <label for="blog-published">Visibility</label>
+          <label for="blog-author">Author</label>
+          <input type="text" id="blog-author" class="adm-input" value="The Car Castle Goa" />
+        </div>
+        <div class="adm-form-group">
+          <label for="blog-published">Publication Status</label>
           <select id="blog-published" class="adm-select">
             <option value="true">Published (Live on Website)</option>
             <option value="false">Draft (Hidden)</option>
           </select>
         </div>
         <div class="adm-form-group">
-          <label for="blog-cover-file">Upload Cover Image</label>
+          <label for="blog-cover-file">Upload Featured Image</label>
           <input type="file" id="blog-cover-file" class="adm-input" accept=".jpg,.jpeg,.png,.webp" />
         </div>
+        <div class="adm-form-group">
+          <label for="blog-image-alt">Featured Image Alt Text</label>
+          <input type="text" id="blog-image-alt" class="adm-input" placeholder="Descriptive alt text for SEO & accessibility" />
+        </div>
         <div class="adm-form-group adm-form-full">
-          <label for="blog-cover">Cover Image URL / Path</label>
+          <label for="blog-cover">Featured Image URL / Path</label>
           <input type="text" id="blog-cover" class="adm-input" value="assets/images/banners/twilight-road.webp" />
         </div>
         <div class="adm-form-group adm-form-full">
-          <label for="blog-excerpt">Short Excerpt (Summary)</label>
+          <label for="blog-excerpt">Short Description / Excerpt</label>
           <textarea id="blog-excerpt" class="adm-textarea" rows="2" placeholder="Concise summary shown on the blog listing card..."></textarea>
         </div>
         <div class="adm-form-group adm-form-full">
-          <label for="blog-content">Article Content (supports ## Headings, ### Subheadings, **bold**, - lists)</label>
-          <textarea id="blog-content" class="adm-textarea" rows="6" required placeholder="## Heading&#10;&#10;Write your Goa travel guide here..."></textarea>
+          <label>Rich Text Content *</label>
+          <div class="adm-rte-toolbar" id="blog-rte-toolbar" role="toolbar" aria-label="Rich text formatting">
+            <button type="button" class="adm-rte-btn" data-rte-cmd="formatBlock" data-rte-val="H2">H2</button>
+            <button type="button" class="adm-rte-btn" data-rte-cmd="formatBlock" data-rte-val="H3">H3</button>
+            <button type="button" class="adm-rte-btn" data-rte-cmd="formatBlock" data-rte-val="P">P</button>
+            <button type="button" class="adm-rte-btn" data-rte-cmd="bold"><strong>B</strong></button>
+            <button type="button" class="adm-rte-btn" data-rte-cmd="italic"><em>I</em></button>
+            <button type="button" class="adm-rte-btn" data-rte-cmd="insertUnorderedList">&bull; List</button>
+            <button type="button" class="adm-rte-btn" data-rte-cmd="insertOrderedList">1. List</button>
+            <button type="button" class="adm-rte-btn" data-rte-action="link">Link</button>
+            <button type="button" class="adm-rte-btn" data-rte-action="image">Image</button>
+          </div>
+          <div id="blog-rte-editor" class="adm-rte-editor" contenteditable="true" aria-label="Article rich text editor"></div>
+        </div>
+        <div class="adm-form-group">
+          <label for="blog-focus-keyword">Focus Keyword</label>
+          <input type="text" id="blog-focus-keyword" class="adm-input" placeholder="e.g. self drive car rental goa" />
+        </div>
+        <div class="adm-form-group">
+          <label for="blog-secondary-keywords">Secondary Keywords</label>
+          <input type="text" id="blog-secondary-keywords" class="adm-input" placeholder="comma-separated keywords" />
         </div>
         <div class="adm-form-group">
           <label for="blog-meta-title">SEO Meta Title</label>
-          <input type="text" id="blog-meta-title" class="adm-input" placeholder="Optional custom SEO title (<= 60 chars)" />
+          <input type="text" id="blog-meta-title" class="adm-input" placeholder="Recommended <= 60 characters" />
         </div>
         <div class="adm-form-group">
           <label for="blog-meta-desc">SEO Meta Description</label>
-          <input type="text" id="blog-meta-desc" class="adm-input" placeholder="Optional meta description (<= 155 chars)" />
+          <input type="text" id="blog-meta-desc" class="adm-input" placeholder="Recommended <= 155 characters" />
         </div>
-        <div class="adm-form-full" style="display:flex;justify-content:flex-end;gap:0.65rem;margin-top:0.4rem;">
-          <button type="button" class="adm-btn adm-btn--outline" data-close-blog-modal>Cancel</button>
-          <button type="submit" class="adm-btn adm-btn--primary">Save Blog Post</button>
+        <div class="adm-form-group adm-form-full">
+          <label for="blog-canonical-url">Canonical URL</label>
+          <input type="url" id="blog-canonical-url" class="adm-input" placeholder="https://thecarcastle.com/blog/your-slug" />
+        </div>
+        <div class="adm-form-full" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.65rem;margin-top:0.4rem;">
+          <button type="button" class="adm-btn adm-btn--outline" id="blog-preview-btn">Preview Article</button>
+          <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+            <button type="button" class="adm-btn adm-btn--outline" data-close-blog-modal>Cancel</button>
+            <button type="button" class="adm-btn adm-btn--navy" id="blog-save-draft-btn">Save as Draft</button>
+            <button type="submit" class="adm-btn adm-btn--primary">Publish / Save</button>
+          </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Blog Article Preview Modal -->
+  <div class="adm-modal" id="blog-preview-modal" aria-hidden="true">
+    <div class="adm-backdrop" data-close-preview-modal></div>
+    <div class="adm-modal__dialog" style="max-width:780px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+        <h2 style="font-family:var(--adm-display);font-size:1.15rem;color:#0B3154;">Article Preview</h2>
+        <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-close-preview-modal>&times;</button>
+      </div>
+      <div id="blog-preview-body"></div>
     </div>
   </div>
 
@@ -588,6 +641,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase-client.js?v=2"></script>
-  <script src="js/admin.js?v=6"></script>
+  <script src="js/admin.js?v=7"></script>
 </body>
 </html>
