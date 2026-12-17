@@ -90,24 +90,51 @@
     return out.join("\n");
   }
 
+  function getCategoryIcon(cat) {
+    const c = String(cat || "").toLowerCase();
+    if (c.includes("guide")) {
+      return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22v-9M12 13c-3 0-5.5-2-6.5-5 2.5-.5 5 .5 6.5 3M12 13c3 0 5.5-2 6.5-5-2.5-.5-5 .5-6.5 3"/></svg>';
+    }
+    if (c.includes("rental")) {
+      return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13"/><rect x="3" y="13" width="18" height="5" rx="2"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>';
+    }
+    if (c.includes("road")) {
+      return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19L9 5M20 19L15 5M12 8v3M12 15v3"/></svg>';
+    }
+    if (c.includes("tip")) {
+      return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+    }
+    if (c.includes("destination")) {
+      return '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="m12 2 2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2Z"/></svg>';
+    }
+    return "";
+  }
+
   function renderBlogCard(p) {
     const url = buildPostUrl(p.slug);
     const mins = estimateReadTime(p.content);
+    const catIcon = getCategoryIcon(p.category);
     return `
       <article class="blog-card">
         <a href="${url}" class="blog-card__media">
-          <img src="${escapeHTML(resolveImageUrl(p.cover_image))}" alt="${escapeHTML(p.title)}" loading="lazy" onerror="this.onerror=null;this.src='/assets/images/banners/twilight-road.webp';" />
-          <span class="blog-card__badge">${escapeHTML(p.category)}</span>
+          <img src="${escapeHTML(resolveImageUrl(p.cover_image))}" alt="${escapeHTML(p.image_alt || p.title)}" loading="lazy" onerror="this.onerror=null;this.src='/assets/images/banners/twilight-road.webp';" />
+          <span class="blog-card__badge">${catIcon}<span>${escapeHTML(p.category)}</span></span>
         </a>
         <div class="blog-card__body">
-          <div class="blog-card__meta">
-            <span>${escapeHTML(formatDate(p.published_at || p.created_at))}</span>
-            <span>&bull;</span>
-            <span>${mins} min read</span>
-          </div>
           <h2 class="blog-card__title">
             <a href="${url}">${escapeHTML(p.title)}</a>
           </h2>
+          <div class="blog-card__meta">
+            <span class="blog-card__meta-item">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span>${escapeHTML(formatDate(p.published_at || p.created_at))}</span>
+            </span>
+            <span aria-hidden="true">|</span>
+            <span class="blog-card__meta-item">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span>${mins} min read</span>
+            </span>
+          </div>
           <p class="blog-card__excerpt">${escapeHTML(p.excerpt)}</p>
           <a href="${url}" class="blog-card__link">Read More &rarr;</a>
         </div>
@@ -218,11 +245,19 @@
     const grid = document.getElementById("blog-grid");
     if (!grid) return;
 
-    const featuredEl = document.getElementById("blog-featured");
     const catsContainer = document.getElementById("blog-cats");
     const searchInput = document.getElementById("blog-search");
     const loadMoreWrap = document.getElementById("blog-load-more-wrap");
     const loadMoreBtn = document.getElementById("blog-load-more-btn");
+
+    const BASE_CATEGORIES = [
+      "All",
+      "Goa Travel Guide",
+      "Rental Tips",
+      "Road Trips",
+      "Travel Tips",
+      "Top Destinations"
+    ];
 
     let allPosts = [];
     let activeCat = "All";
@@ -240,52 +275,21 @@
       });
 
       if (filtered.length === 0) {
-        if (featuredEl) featuredEl.innerHTML = "";
         grid.innerHTML = `<div class="blog-empty">No blog posts found matching your filter.</div>`;
         if (loadMoreWrap) loadMoreWrap.hidden = true;
         return;
       }
 
-      // Featured article (first matching item when on default view without search)
-      const [featured, ...rest] = filtered;
-      if (featuredEl && featured && !q && activeCat === "All") {
-        const fUrl = buildPostUrl(featured.slug);
-        const fMins = estimateReadTime(featured.content);
-        featuredEl.innerHTML = `
-          <article class="blog-featured">
-            <a href="${fUrl}" class="blog-featured__media">
-              <img src="${escapeHTML(resolveImageUrl(featured.cover_image))}" alt="${escapeHTML(featured.title)}" onerror="this.onerror=null;this.src='/assets/images/banners/twilight-road.webp';" />
-            </a>
-            <div class="blog-featured__body">
-              <span class="blog-featured__tag">Featured Guide &bull; ${escapeHTML(featured.category)}</span>
-              <div class="blog-card__meta">
-                <span>${escapeHTML(formatDate(featured.published_at || featured.created_at))}</span>
-                <span>&bull;</span>
-                <span>${fMins} min read</span>
-              </div>
-              <h2 class="blog-featured__title"><a href="${fUrl}">${escapeHTML(featured.title)}</a></h2>
-              <p class="blog-featured__excerpt">${escapeHTML(featured.excerpt)}</p>
-              <div>
-                <a href="${fUrl}" class="btn btn--lime">Read More &rarr;</a>
-              </div>
-            </div>
-          </article>
-        `;
-      } else if (featuredEl) {
-        featuredEl.innerHTML = "";
-      }
-
-      const gridSource = !q && activeCat === "All" ? rest : filtered;
-      const visibleRows = gridSource.slice(0, visibleCount);
+      const visibleRows = filtered.slice(0, visibleCount);
       grid.innerHTML = visibleRows.map(renderBlogCard).join("");
 
       if (loadMoreWrap) {
-        loadMoreWrap.hidden = visibleRows.length >= gridSource.length;
+        loadMoreWrap.hidden = visibleRows.length >= filtered.length;
       }
 
       // Pagination SEO links (rel="prev" / rel="next")
       const currentPage = Math.max(1, Math.ceil(visibleRows.length / PAGE_SIZE));
-      const hasNext = visibleRows.length < gridSource.length;
+      const hasNext = visibleRows.length < filtered.length;
       setRelLink("prev", currentPage > 1 ? `${PROD_ORIGIN}/blog?page=${currentPage - 1}` : null);
       setRelLink("next", hasNext ? `${PROD_ORIGIN}/blog?page=${currentPage + 1}` : null);
     };
@@ -297,12 +301,14 @@
 
     try {
       allPosts = (await window.CarCastleSupabase?.fetchPublishedPosts()) || [];
-      const categories = ["All", ...new Set(allPosts.map((p) => p.category).filter(Boolean))];
+      const categories = [
+        ...new Set([...BASE_CATEGORIES, ...allPosts.map((p) => p.category).filter(Boolean)])
+      ];
       if (catsContainer) {
         catsContainer.innerHTML = categories
           .map(
             (cat) =>
-              `<button type="button" class="blog-cat-btn ${cat === "All" ? "is-active" : ""}" data-blog-cat="${escapeHTML(cat)}">${escapeHTML(cat)}</button>`
+              `<button type="button" class="blog-cat-btn ${cat === "All" ? "is-active" : ""}" data-blog-cat="${escapeHTML(cat)}">${getCategoryIcon(cat)}<span>${escapeHTML(cat)}</span></button>`
           )
           .join("");
         catsContainer.addEventListener("click", (e) => {
@@ -402,7 +408,7 @@
                 <h2 style="font-size:1.2rem;margin-bottom:0.25rem;color:#FFFFFF;">Ready to Hit the Roads of Goa?</h2>
                 <p style="font-size:0.88rem;color:rgba(255,255,255,0.84);margin:0;">Book your self-drive car with transparent pricing and 24&times;7 support.</p>
               </div>
-              <a href="/our-cars.html" class="btn btn--lime">Book Your Car Now &rarr;</a>
+              <a href="/our-cars.html" class="btn--gold">Book Your Ride &rarr;</a>
             </div>
           </div>
         </article>
@@ -425,6 +431,13 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    const mobileBtn = document.getElementById("blog-mobile-toggle");
+    const mobileMenu = document.getElementById("blog-mobile-menu");
+    mobileBtn?.addEventListener("click", () => {
+      const open = mobileMenu?.classList.toggle("is-open");
+      mobileBtn.setAttribute("aria-expanded", String(Boolean(open)));
+    });
+
     initBlogListing();
     initBlogArticle();
   });

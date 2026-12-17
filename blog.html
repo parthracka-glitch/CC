@@ -8,7 +8,7 @@
     name="description"
     content="Explore scenic Goa self-drive routes, beach driving tips, and car rental guides from The Car Castle – Goa."
   />
-  <meta name="theme-color" content="#08294C" />
+  <meta name="theme-color" content="#102C23" />
   <link rel="canonical" href="https://thecarcastle.com/blog" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Goa Road Trip Blog | The Car Castle – Goa" />
@@ -17,11 +17,11 @@
     content="Scenic North &amp; South Goa self-drive itineraries, rental tips, and local travel guides."
   />
   <meta property="og:url" content="https://thecarcastle.com/blog" />
-  <meta property="og:image" content="https://thecarcastle.com/assets/images/banners/twilight-road.webp" />
+  <meta property="og:image" content="https://thecarcastle.com/assets/images/hero/hero-coastal-suv.webp" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Goa Road Trip Blog | The Car Castle – Goa" />
   <meta name="twitter:description" content="Scenic North &amp; South Goa self-drive itineraries, rental tips, and local travel guides." />
-  <meta name="twitter:image" content="https://thecarcastle.com/assets/images/banners/twilight-road.webp" />
+  <meta name="twitter:image" content="https://thecarcastle.com/assets/images/hero/hero-coastal-suv.webp" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,84 +30,111 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="css/tokens.css?v=7" />
-  <link rel="stylesheet" href="css/base.css?v=7" />
-  <link rel="stylesheet" href="css/components.css?v=9" />
-  <link rel="stylesheet" href="css/sections.css?v=11" />
-  <link rel="stylesheet" href="css/blog.css?v=2" />
-  <link rel="stylesheet" href="css/responsive.css?v=7" />
+  <link rel="stylesheet" href="/css/tokens.css?v=7" />
+  <link rel="stylesheet" href="/css/base.css?v=7" />
+  <link rel="stylesheet" href="/css/blog.css?v=3" />
 </head>
 <body class="page-blog">
-  <header class="site-header is-scrolled" id="site-header">
-    <div class="container header-inner">
-      <a href="index.html" class="brand-logo" aria-label="The Car Castle Home">
-        <img src="assets/images/logo.png" alt="The Car Castle" class="brand-logo__img" width="52" height="46" style="height:46px;width:auto;object-fit:contain;" />
-      </a>
+  <header class="blog-header" id="site-header">
+    <div class="container">
+      <div class="blog-header__inner">
+        <a href="/index.html" class="brand-logo" aria-label="The Car Castle Home">
+          <img src="/assets/images/logo.png" alt="The Car Castle" width="52" height="46" style="height:46px;width:auto;object-fit:contain;" />
+        </a>
 
-      <nav class="nav-desktop" aria-label="Primary Navigation">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="our-cars.html" class="nav-link">Our Cars</a>
-        <a href="blog.html" class="nav-link is-active">Blog</a>
-        <a href="index.html#why-us" class="nav-link">Why Us</a>
-        <a href="index.html#testimonials" class="nav-link">Testimonials</a>
-        <a href="index.html#faq" class="nav-link">FAQ</a>
-      </nav>
+        <nav class="blog-nav" aria-label="Primary Navigation">
+          <a href="/index.html">Home</a>
+          <a href="/our-cars.html">Cars</a>
+          <a href="/index.html#goa-drives">Goa</a>
+          <a href="/our-cars.html">Self-Drive</a>
+          <a href="/blog" class="is-active">Blog</a>
+          <a href="/index.html#why-us">About</a>
+          <a href="/index.html#footer">Contact</a>
+        </nav>
 
-      <div class="header-actions">
-        <a href="our-cars.html" class="btn btn--outline-lime">Book Now <span aria-hidden="true">&rarr;</span></a>
-        <button type="button" class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Open Menu">
-          <span></span><span></span><span></span>
-        </button>
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <a href="/our-cars.html" class="blog-nav-cta">Book Your Ride &rarr;</a>
+          <button type="button" class="blog-mobile-toggle" id="blog-mobile-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
       </div>
+
+      <nav class="blog-mobile-menu" id="blog-mobile-menu" aria-label="Mobile Navigation">
+        <a href="/index.html">Home</a>
+        <a href="/our-cars.html">Cars</a>
+        <a href="/index.html#goa-drives">Goa</a>
+        <a href="/our-cars.html">Self-Drive</a>
+        <a href="/blog">Blog</a>
+        <a href="/index.html#why-us">About</a>
+        <a href="/index.html#footer">Contact</a>
+      </nav>
     </div>
   </header>
 
   <main>
-    <section class="blog-hero">
-      <div class="container blog-hero__inner">
-        <span class="blog-hero__eyebrow">GOA TRAVEL &amp; SELF-DRIVE BLOG</span>
-        <h1 class="blog-hero__title">Stories, Routes &amp; Guides for <span class="font-script text-lime">Goa</span></h1>
-        <p class="blog-hero__subtitle">
-          Discover the best coastal road trips, beach itineraries, and practical self-drive rental tips from our Verem, Reis Magos team.
-        </p>
+    <!-- Panoramic Goa Coastal Hero -->
+    <section class="blog-hero-wrap">
+      <div class="container">
+        <div class="blog-hero-banner">
+          <img
+            src="/assets/images/hero/hero-coastal-suv.webp"
+            alt="Self-drive SUV cruising along a scenic Goa coastal road"
+            class="blog-hero-banner__bg"
+          />
+          <div class="blog-hero-banner__overlay" aria-hidden="true"></div>
+          <div class="blog-hero-banner__content">
+            <span class="blog-hero__eyebrow">GOA TRAVEL &amp; SELF-DRIVE BLOG</span>
+            <h1 class="blog-hero__title">
+              Stories, Routes &amp;<br />
+              Guides for <span class="blog-hero__script">Goa</span>
+            </h1>
+            <p class="blog-hero__subtitle">
+              Discover the best coastal road trips, beach itineraries, and practical self-drive rental tips from our team.
+            </p>
+            <a href="#blog-controls" class="blog-hero__btn">Explore Blogs &rarr;</a>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="container">
+    <!-- Category Filters & Search + 3-Column Cards -->
+    <section class="container" id="blog-controls">
       <div class="blog-controls">
         <div class="blog-cats" id="blog-cats"></div>
-        <input type="search" id="blog-search" class="blog-search-input" placeholder="Search Goa guides..." aria-label="Search blog posts" />
+        <div class="blog-search-box">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input type="search" id="blog-search" class="blog-search-input" placeholder="Search Goa guides..." aria-label="Search blog posts" />
+        </div>
       </div>
-
-      <div id="blog-featured"></div>
 
       <div class="blog-grid" id="blog-grid">
         <div class="blog-empty">Loading Goa travel guides...</div>
       </div>
 
       <div class="blog-load-more-wrap" id="blog-load-more-wrap" hidden>
-        <button type="button" class="btn btn--outline-dark" id="blog-load-more-btn">Load More Articles</button>
+        <button type="button" class="blog-nav-cta" id="blog-load-more-btn">Load More Articles</button>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer" id="footer">
-    <div class="container">
-      <div class="footer-bottom" style="padding-top:1.5rem;padding-bottom:1.5rem;">
-        <p id="footer-copyright">&copy; 2026 Car Castle. All rights reserved.</p>
-        <div class="footer-legal">
-          <a href="index.html">Home</a>
-          <span aria-hidden="true">|</span>
-          <a href="our-cars.html">Our Cars</a>
-          <span aria-hidden="true">|</span>
-          <a href="blog.html">Blog</a>
-        </div>
+  <footer class="blog-footer">
+    <div class="container blog-footer__inner">
+      <p>&copy; 2026 Car Castle. All rights reserved.</p>
+      <div style="display:flex;gap:1.1rem;">
+        <a href="/index.html">Home</a>
+        <a href="/our-cars.html">Cars</a>
+        <a href="/blog">Blog</a>
+        <a href="/index.html#footer">Contact</a>
       </div>
     </div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-client.js?v=2"></script>
-  <script src="js/blog.js?v=3"></script>
+  <script src="/js/supabase-client.js?v=2"></script>
+  <script src="/js/blog.js?v=4"></script>
 </body>
 </html>
