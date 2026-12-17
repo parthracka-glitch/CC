@@ -80,13 +80,13 @@
       landing_page: utm.landing_page || window.location.pathname,
       status: "New"
     };
-    const { data, error } = await sb.from("enquiries").insert(row).select().single();
+    const { error } = await sb.from("enquiries").insert(row);
     if (error) throw error;
     window.CarCastleTracking?.trackEvent?.("generate_lead", {
       enquiry_id: code,
       vehicle_id: row.preferred_car
     });
-    return data;
+    return { enquiry_code: code };
   }
 
   async function fetchPublicSettings() {
