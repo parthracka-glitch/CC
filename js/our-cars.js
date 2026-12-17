@@ -129,16 +129,13 @@
   document.addEventListener("DOMContentLoaded", async () => {
     let vehicles = window.CAR_CASTLE_VEHICLES || [];
     try {
-      const res = await fetch("/api/vehicles?available=true");
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.vehicles)) {
-          vehicles = data.vehicles;
-          window.CAR_CASTLE_VEHICLES = vehicles;
-        }
+      const liveVehicles = await window.CarCastleSupabase?.fetchPublicVehicles({ availableOnly: true });
+      if (Array.isArray(liveVehicles)) {
+        vehicles = liveVehicles;
+        window.CAR_CASTLE_VEHICLES = vehicles;
       }
     } catch (_) {
-      // Static fallback if backend is not running
+      // Static fallback if Supabase is unreachable
     }
 
     const booking = window.CarCastleBooking;
@@ -382,19 +379,15 @@
       }
 
       try {
-        await fetch("/api/enquiries", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            customerName: name,
-            phone,
-            email,
-            preferredCar: vehicle?.name || "Self-Drive Car",
-            pickupDate,
-            dropoffDate,
-            pickupLocation: location,
-            message
-          })
+        await window.CarCastleSupabase?.submitPublicEnquiry({
+          customerName: name,
+          phone,
+          email,
+          preferredCar: vehicle?.name || "Self-Drive Car",
+          pickupDate,
+          dropoffDate,
+          pickupLocation: location,
+          message
         });
       } catch (_) {
         // Proceed with WhatsApp even if offline

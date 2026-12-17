@@ -1,14 +1,22 @@
 /* ==========================================================================
-   Owner Admin Panel Logic — The Car Castle, Goa
+   Owner Admin Panel Logic (Supabase Connected) — The Car Castle, Goa
    ========================================================================== */
 
 (function () {
+  const CATEGORY_LABELS = {
+    hatchbacks: "Hatchbacks",
+    sedans: "Sedans",
+    suvs: "SUVs",
+    premium: "Premium Cars"
+  };
+
   let currentAdmin = null;
   let allVehicles = [];
   let allEnquiries = [];
   let activeEnquiryStatusFilter = "All";
   let currentEnquiryPage = 1;
   let totalEnquiryPages = 1;
+  const ENQUIRIES_PER_PAGE = 15;
 
   function escapeHTML(str) {
     return String(str ?? "")
@@ -26,8 +34,12 @@
 
   function formatDisplayDate(isoOrTs) {
     if (!isoOrTs) return "—";
-    const d = new Date(isoOrTs.includes("T") || isoOrTs.includes(" ") ? isoOrTs.replace(" ", "T") : `${isoOrTs}T00:00:00`);
-    if (Number.isNaN(d.getTime())) return isoOrTs;
+    const d = new Date(
+      String(isoOrTs).includes("T") || String(isoOrTs).includes(" ")
+        ? String(isoOrTs).replace(" ", "T")
+        : `${isoOrTs}T00:00:00`
+    );
+    if (Number.isNaN(d.getTime())) return String(isoOrTs);
     return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
   }
 
@@ -43,18 +55,8 @@
     }
   }
 
-  async function api(url, options = {}) {
-    const res = await fetch(url, {
-      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-      ...options
-    });
-    if (res.status === 401) {
-      window.location.href = "/admin/login.html";
-      throw new Error("Unauthorized");
-    }
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Request failed");
-    return data;
+  function getSb() {
+    return window.CarCastleSupabase?.getClient() || null;
   }
 
   function switchView(viewName) {
@@ -69,10 +71,20 @@
   }
 
   async function loadVehicles() {
+    const sb = getSb();
     const grid = document.getElementById("adm-cars-grid");
-    if (grid) grid.innerHTML = `<div class="adm-panel" style="grid-column:1/-1;text-align:center;color:#64748B;">Loading cars...</div>`;
-    const data = await api("/api/vehicles");
-    allVehicles = data.vehicles || [];
+    if (grid) {
+      grid.innerHTML = `<div class="adm-panel" style="grid-column:1/-1;text-align:center;color:#64748B;">Loading cars from Supabase...</div>`;
+    }
+    if (!sb) throw new Error("Supabase client not initialized.");
+
+    const { data, error } = await sb
+      .from("vehicles")
+      .select("*")
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+
+    allVehicles = (data || []).map(window.CarCastleSupabase.formatVehicleRow);
 
     document.getElementById("stat-total-cars").textContent = allVehicles.length;
     document.getElementById("stat-active-cars").textContent = allVehicles.filter((v) => v.available).length;
@@ -95,6 +107,7 @@
     const recent = [...allVehicles]
       .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
       .slice(0, 5);
+
     if (recent.length === 0) {
       container.innerHTML = `
         <div class="adm-empty-state">
@@ -112,21 +125,23 @@
         </div>`;
       return;
     }
+
     container.innerHTML = recent
-      .map(
-        (v) => `
+      .map((v) => {
+        const imgSrc = /^https?:\/\//i.test(v.image) ? v.image : `/${v.image.replace(/^\//, "")}`;
+        return `
       <div class="adm-mini-car">
-        <img src="/${escapeHTML(v.image.replace(/^\//, ""))}" alt="${escapeHTML(v.name)}" onerror="this.onerror=null;this.src='/assets/images/cars/suv.webp';" />
+        <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(v.name)}" onerror="this.onerror=null;this.src='/assets/images/cars/suv.webp';" />
         <div class="adm-mini-car__top">
           <strong class="adm-mini-car__name">${escapeHTML(v.name)}</strong>
           <span class="status-pill ${v.available ? "status-pill--active" : "status-pill--inactive"}">${v.available ? "Active" : "Inactive"}</span>
         </div>
         <div class="adm-mini-car__bottom">
           <span class="adm-mini-car__price">₹${Number(v.dailyPrice).toLocaleString("en-IN")} / day</span>
-          <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-edit-car="${v.id}">Edit</button>
+          <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-edit-car="${escapeHTML(v.id)}">Edit</button>
         </div>
-      </div>`
-      )
+      </div>`;
+      })
       .join("");
   }
 
@@ -144,7 +159,7 @@
       if (avail === "available" && !v.available) return false;
       if (avail === "unavailable" && v.available) return false;
       if (search) {
-        const hay = `${v.name} ${v.brand} ${v.model}`.toLowerCase();
+        const hay = `${v.name} ${v.brand} ${v.model} ${v.registrationNumber}`.toLowerCase();
         if (!hay.includes(search)) return false;
       }
       return true;
@@ -155,16 +170,24 @@
     if (sort === "name-asc") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
 
     if (list.length === 0) {
-      grid.innerHTML = `<div class="adm-panel" style="grid-column:1/-1;text-align:center;color:#64748B;">No cars match your filters.</div>`;
+      grid.innerHTML =
+        allVehicles.length === 0
+          ? `<div class="adm-empty-state" style="grid-column:1/-1;">
+               <p class="adm-empty-state__title">No cars added yet</p>
+               <p class="adm-empty-state__text">Start by adding your first self-drive vehicle to the fleet.</p>
+               <button type="button" class="adm-btn adm-btn--primary adm-btn--sm" data-open-add-car>+ Add Your First Car</button>
+             </div>`
+          : `<div class="adm-panel" style="grid-column:1/-1;text-align:center;color:#64748B;">No cars match your filters.</div>`;
       return;
     }
 
     grid.innerHTML = list
-      .map(
-        (v) => `
+      .map((v) => {
+        const imgSrc = /^https?:\/\//i.test(v.image) ? v.image : `/${v.image.replace(/^\//, "")}`;
+        return `
       <article class="adm-car-card">
         <div class="adm-car-card__media">
-          <img src="/${escapeHTML(v.image.replace(/^\//, ""))}" alt="${escapeHTML(v.name)}" onerror="this.onerror=null;this.src='/assets/images/cars/suv.webp';" />
+          <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(v.name)}" onerror="this.onerror=null;this.src='/assets/images/cars/suv.webp';" />
           <span class="status-pill ${v.available ? "status-pill--active" : "status-pill--inactive"}" style="position:absolute;top:10px;right:10px;">
             ${v.available ? "Active" : "Inactive"}
           </span>
@@ -175,57 +198,105 @@
           <p class="adm-car-card__meta">${escapeHTML(v.transmission)} &bull; ${escapeHTML(v.fuelType)} &bull; ${v.seats} Seats</p>
           <p style="font-weight:800;color:#168BCB;font-size:1rem;">₹${Number(v.dailyPrice).toLocaleString("en-IN")} / day</p>
           <div class="adm-car-card__actions">
-            <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-edit-car="${v.id}">Edit</button>
-            <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-toggle-car="${v.id}">
+            <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-edit-car="${escapeHTML(v.id)}">Edit</button>
+            <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-toggle-car="${escapeHTML(v.id)}">
               ${v.available ? "Deactivate" : "Activate"}
             </button>
-            <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-delete-car="${v.id}">Delete</button>
+            <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-delete-car="${escapeHTML(v.id)}">Delete</button>
           </div>
         </div>
-      </article>`
-      )
+      </article>`;
+      })
       .join("");
   }
 
-  async function loadEnquiries() {
-    const tbody = document.getElementById("all-enquiries-tbody");
-    if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748B;padding:1.5rem;">Loading enquiries...</td></tr>`;
+  function formatEnquiryRow(row) {
+    return {
+      id: row.id,
+      enquiryId: row.enquiry_code,
+      customerName: row.customer_name,
+      phone: row.phone,
+      email: row.email || "",
+      preferredCar: row.preferred_car,
+      pickupDate: row.pickup_date || "",
+      dropoffDate: row.dropoff_date || "",
+      pickupLocation: row.pickup_location || "Goa",
+      message: row.message || "",
+      status: row.status || "New",
+      createdAt: row.created_at
+    };
+  }
 
-    const search = document.getElementById("enq-search")?.value.trim() || "";
+  async function loadEnquiries() {
+    const sb = getSb();
+    const tbody = document.getElementById("all-enquiries-tbody");
+    if (tbody) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748B;padding:1.5rem;">Loading enquiries...</td></tr>`;
+    }
+    if (!sb) throw new Error("Supabase client not initialized.");
+
+    const sortOrder = document.getElementById("enq-sort")?.value || "newest";
+    const { data, error } = await sb
+      .from("enquiries")
+      .select("*")
+      .order("created_at", { ascending: sortOrder === "oldest" });
+    if (error) throw error;
+
+    const rawList = (data || []).map(formatEnquiryRow);
+
+    // Summary counts from full dataset
+    const totalCount = rawList.length;
+    const newCount = rawList.filter((e) => e.status === "New").length;
+    const contactedCount = rawList.filter((e) => e.status === "Contacted").length;
+    const completedCount = rawList.filter((e) => e.status === "Completed").length;
+
+    document.getElementById("stat-total-enquiries").textContent = totalCount;
+    document.getElementById("cnt-all").textContent = totalCount;
+    document.getElementById("cnt-new").textContent = newCount;
+    document.getElementById("cnt-contacted").textContent = contactedCount;
+    document.getElementById("cnt-completed").textContent = completedCount;
+
+    const newBadge = document.getElementById("sidebar-new-badge");
+    if (newBadge) {
+      newBadge.textContent = newCount;
+      newBadge.hidden = !newCount;
+    }
+
+    // Recent Enquiries on Dashboard (always latest 5 regardless of filters)
+    const latestFive = [...rawList]
+      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+      .slice(0, 5);
+    renderDashboardRecentEnquiries(latestFive);
+
+    // Apply filters for Enquiries table
+    const search = (document.getElementById("enq-search")?.value || "").trim().toLowerCase();
     const vehicle = document.getElementById("enq-filter-vehicle")?.value || "All";
     const dropdownStatus = document.getElementById("enq-filter-status")?.value || "All";
     const status = activeEnquiryStatusFilter !== "All" ? activeEnquiryStatusFilter : dropdownStatus;
     const date = document.getElementById("enq-filter-date")?.value || "";
-    const sort = document.getElementById("enq-sort")?.value || "newest";
 
-    const params = new URLSearchParams({ status, vehicle, date, sort, search, page: String(currentEnquiryPage), limit: "15" });
-    const data = await api(`/api/enquiries?${params.toString()}`);
-    allEnquiries = data.enquiries || [];
-    const s = data.summary || {};
-    const pg = data.pagination || { page: 1, totalPages: 1 };
-    currentEnquiryPage = pg.page;
-    totalEnquiryPages = pg.totalPages;
+    allEnquiries = rawList.filter((e) => {
+      if (status !== "All" && e.status !== status) return false;
+      if (vehicle !== "All" && e.preferredCar !== vehicle) return false;
+      if (date && !String(e.createdAt || "").startsWith(date)) return false;
+      if (search) {
+        const hay = `${e.customerName} ${e.phone} ${e.enquiryId} ${e.preferredCar} ${e.message}`.toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
 
-    document.getElementById("stat-total-enquiries").textContent = s.total ?? 0;
-    document.getElementById("cnt-all").textContent = s.total ?? 0;
-    document.getElementById("cnt-new").textContent = s.newCount ?? 0;
-    document.getElementById("cnt-contacted").textContent = s.contactedCount ?? 0;
-    const completedTotal = allEnquiries.filter((e) => e.status === "Completed").length;
-    document.getElementById("cnt-completed").textContent = completedTotal;
-
-    const newBadge = document.getElementById("sidebar-new-badge");
-    if (newBadge) {
-      newBadge.textContent = s.newCount ?? 0;
-      newBadge.hidden = !s.newCount;
-    }
+    totalEnquiryPages = Math.max(1, Math.ceil(allEnquiries.length / ENQUIRIES_PER_PAGE));
+    if (currentEnquiryPage > totalEnquiryPages) currentEnquiryPage = totalEnquiryPages;
+    const startIdx = (currentEnquiryPage - 1) * ENQUIRIES_PER_PAGE;
+    const pageRows = allEnquiries.slice(startIdx, startIdx + ENQUIRIES_PER_PAGE);
 
     const pageInfo = document.getElementById("enq-page-info");
-    if (pageInfo) pageInfo.textContent = `Page ${pg.page} of ${pg.totalPages}`;
-    document.getElementById("enq-prev-page").disabled = pg.page <= 1;
-    document.getElementById("enq-next-page").disabled = pg.page >= pg.totalPages;
+    if (pageInfo) pageInfo.textContent = `Page ${currentEnquiryPage} of ${totalEnquiryPages}`;
+    document.getElementById("enq-prev-page").disabled = currentEnquiryPage <= 1;
+    document.getElementById("enq-next-page").disabled = currentEnquiryPage >= totalEnquiryPages;
 
-    renderDashboardRecentEnquiries(allEnquiries.slice(0, 5));
-    renderAllEnquiriesTable(allEnquiries);
+    renderAllEnquiriesTable(pageRows);
   }
 
   function renderDashboardRecentEnquiries(rows) {
@@ -244,6 +315,7 @@
         </div>`;
       return;
     }
+
     list.innerHTML = rows
       .map((e) => {
         const cleanPhone = String(e.phone || "").replace(/\D/g, "");
@@ -301,9 +373,9 @@
           <td>
             <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
               <a href="https://wa.me/${waDigits}?text=${waMsg}" target="_blank" rel="noopener" class="adm-btn adm-btn--success adm-btn--sm">WhatsApp</a>
-              <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-mark-status="Contacted" data-enq-id="${e.id}">Contacted</button>
-              <button type="button" class="adm-btn adm-btn--primary adm-btn--sm" data-mark-status="Completed" data-enq-id="${e.id}">Completed</button>
-              <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-delete-enquiry="${e.id}">Delete</button>
+              <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-mark-status="Contacted" data-enq-id="${escapeHTML(e.id)}">Contacted</button>
+              <button type="button" class="adm-btn adm-btn--primary adm-btn--sm" data-mark-status="Completed" data-enq-id="${escapeHTML(e.id)}">Completed</button>
+              <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-delete-enquiry="${escapeHTML(e.id)}">Delete</button>
             </div>
           </td>
         </tr>`;
@@ -328,52 +400,37 @@
     document.getElementById("car-available").value = car ? String(car.available) : "true";
     const mainImg = car ? car.image : "assets/images/cars/suv.webp";
     document.getElementById("car-image").value = mainImg;
-    document.getElementById("car-main-preview").src = `/${mainImg.replace(/^\//, "")}`;
+    document.getElementById("car-main-preview").src = /^https?:\/\//i.test(mainImg)
+      ? mainImg
+      : `/${mainImg.replace(/^\//, "")}`;
     document.getElementById("car-desc").value = car ? car.description : "";
     modal.classList.add("is-open");
   }
 
   async function loadSettings() {
-    const data = await api("/api/settings");
-    const s = data.settings || {};
-    document.getElementById("set-business-name").value = s.businessName || "";
-    document.getElementById("set-contact-phone").value = s.contactPhone || "";
-    document.getElementById("set-whatsapp").value = s.whatsappNumber || "";
-    document.getElementById("set-email").value = s.email || "";
-    document.getElementById("set-address").value = s.address || "";
+    const sb = getSb();
+    if (!sb) return;
+    const { data: s } = await sb.from("settings").select("*").eq("key", "global").maybeSingle();
+    if (s) {
+      document.getElementById("set-business-name").value = s.business_name || "";
+      document.getElementById("set-contact-phone").value = s.contact_phone || "";
+      document.getElementById("set-whatsapp").value = s.whatsapp_number || "";
+      document.getElementById("set-email").value = s.email || "";
+      document.getElementById("set-address").value = s.address || "";
+    }
     if (currentAdmin) {
-      document.getElementById("set-admin-name").value = currentAdmin.name || "";
+      document.getElementById("set-admin-name").value = currentAdmin.user_metadata?.name || "Owner";
       document.getElementById("set-admin-email").value = currentAdmin.email || "";
     }
   }
 
-  document.addEventListener("DOMContentLoaded", async () => {
-    try {
-      const me = await api("/api/admin/me");
-      currentAdmin = me.admin;
-      document.getElementById("adm-profile-name").textContent = currentAdmin.name || "Owner";
-      document.getElementById("adm-profile-email").textContent = currentAdmin.email || "";
-      document.getElementById("adm-profile-btn").textContent = (currentAdmin.name || "O").charAt(0).toUpperCase();
-    } catch (err) {
-      showGlobalStatus(
-        "Backend API is not running on this port. Stop the static server and run 'npm start' with MONGO_URL in .env to load live MongoDB data.",
-        true
-      );
-      return;
-    }
-
+  function bindUIEvents() {
     document.getElementById("adm-current-date").textContent = new Date().toLocaleDateString("en-IN", {
       weekday: "short",
       day: "2-digit",
       month: "short",
       year: "numeric"
     });
-
-    try {
-      await Promise.all([loadVehicles(), loadEnquiries(), loadSettings()]);
-    } catch (err) {
-      showGlobalStatus(err.message, true);
-    }
 
     document.querySelectorAll("[data-view]").forEach((btn) => {
       btn.addEventListener("click", () => switchView(btn.getAttribute("data-view")));
@@ -382,8 +439,17 @@
     document.addEventListener("click", (e) => {
       const jump = e.target.closest("[data-jump-view]");
       if (jump) {
-        document.getElementById("adm-profile-dropdown").hidden = true;
+        const dd = document.getElementById("adm-profile-dropdown");
+        if (dd) dd.hidden = true;
         switchView(jump.getAttribute("data-jump-view"));
+      }
+      if (e.target.closest("[data-open-add-car]")) {
+        openCarModal(null);
+      }
+      const dashEdit = e.target.closest("#dash-recent-cars [data-edit-car]");
+      if (dashEdit) {
+        const car = allVehicles.find((v) => String(v.id) === String(dashEdit.getAttribute("data-edit-car")));
+        if (car) openCarModal(car);
       }
     });
 
@@ -393,11 +459,12 @@
 
     document.getElementById("adm-profile-btn")?.addEventListener("click", () => {
       const dd = document.getElementById("adm-profile-dropdown");
-      dd.hidden = !dd.hidden;
+      if (dd) dd.hidden = !dd.hidden;
     });
 
     const doLogout = async () => {
-      await fetch("/api/admin/logout", { method: "POST" });
+      const sb = getSb();
+      if (sb) await sb.auth.signOut();
       window.location.href = "/admin/login.html";
     };
     document.getElementById("adm-logout-btn")?.addEventListener("click", doLogout);
@@ -405,12 +472,14 @@
 
     // Enquiries Actions
     document.addEventListener("click", async (e) => {
+      const sb = getSb();
       const statusBtn = e.target.closest("[data-mark-status]");
-      if (statusBtn) {
+      if (statusBtn && sb) {
         const id = statusBtn.getAttribute("data-enq-id");
         const status = statusBtn.getAttribute("data-mark-status");
         try {
-          await api(`/api/enquiries/${id}`, { method: "PUT", body: JSON.stringify({ status }) });
+          const { error } = await sb.from("enquiries").update({ status }).eq("id", id);
+          if (error) throw error;
           showGlobalStatus(`Enquiry marked as ${status}.`);
           await loadEnquiries();
         } catch (err) {
@@ -418,11 +487,13 @@
         }
         return;
       }
+
       const delBtn = e.target.closest("[data-delete-enquiry]");
-      if (delBtn) {
+      if (delBtn && sb) {
         if (!confirm("Delete this WhatsApp enquiry?")) return;
         try {
-          await api(`/api/enquiries/${delBtn.getAttribute("data-delete-enquiry")}`, { method: "DELETE" });
+          const { error } = await sb.from("enquiries").delete().eq("id", delBtn.getAttribute("data-delete-enquiry"));
+          if (error) throw error;
           showGlobalStatus("Enquiry deleted.");
           await loadEnquiries();
         } catch (err) {
@@ -431,7 +502,7 @@
       }
     });
 
-    document.getElementById("refresh-enquiries-btn")?.addEventListener("click", loadEnquiries);
+    document.getElementById("refresh-enquiries-btn")?.addEventListener("click", () => loadEnquiries().catch((err) => showGlobalStatus(err.message, true)));
     document.getElementById("enq-prev-page")?.addEventListener("click", () => {
       if (currentEnquiryPage > 1) { currentEnquiryPage -= 1; loadEnquiries(); }
     });
@@ -458,68 +529,86 @@
       document.getElementById(id)?.addEventListener("change", renderAdminCarsGrid);
     });
 
-    // Cars CRUD
+    // Cars Modal & CRUD
     document.getElementById("add-car-btn")?.addEventListener("click", () => openCarModal(null));
-    document.addEventListener("click", (e) => {
-      if (e.target.closest("[data-open-add-car]")) {
-        openCarModal(null);
-      }
-      const dashEdit = e.target.closest("#dash-recent-cars [data-edit-car]");
-      if (dashEdit) {
-        const car = allVehicles.find((v) => String(v.id) === String(dashEdit.getAttribute("data-edit-car")));
-        if (car) openCarModal(car);
-      }
-    });
     document.querySelectorAll("[data-close-car-modal]").forEach((el) => {
       el.addEventListener("click", () => document.getElementById("car-modal")?.classList.remove("is-open"));
     });
 
     document.getElementById("car-image")?.addEventListener("input", (e) => {
       const val = e.target.value.trim();
-      if (val) document.getElementById("car-main-preview").src = `/${val.replace(/^\//, "")}`;
+      if (val) {
+        document.getElementById("car-main-preview").src = /^https?:\/\//i.test(val)
+          ? val
+          : `/${val.replace(/^\//, "")}`;
+      }
     });
 
     document.getElementById("car-image-file")?.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
-      if (!file) return;
-      const formData = new FormData();
-      formData.append("image", file);
-      const res = await fetch("/api/vehicles/upload", { method: "POST", body: formData });
-      const data = await res.json();
-      if (res.ok && data.path) {
-        document.getElementById("car-image").value = data.path;
-        document.getElementById("car-main-preview").src = `/${data.path}`;
+      const sb = getSb();
+      if (!file || !sb) return;
+      const ext = (file.name.split(".").pop() || "webp").toLowerCase();
+      const filePath = `cars/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await sb.storage.from("car-images").upload(filePath, file, { upsert: true });
+      if (error) {
+        showGlobalStatus(`Image upload failed: ${error.message}`, true);
+        return;
+      }
+      const { data: pub } = sb.storage.from("car-images").getPublicUrl(filePath);
+      if (pub?.publicUrl) {
+        document.getElementById("car-image").value = pub.publicUrl;
+        document.getElementById("car-main-preview").src = pub.publicUrl;
+        showGlobalStatus("Car image uploaded to Supabase Storage.");
       }
     });
 
     document.getElementById("car-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const sb = getSb();
+      if (!sb) return;
       const id = document.getElementById("car-id").value;
       const carsFeedback = document.getElementById("cars-feedback");
-      const payload = {
-        name: document.getElementById("car-name").value,
-        brand: document.getElementById("car-brand").value,
-        model: document.getElementById("car-model").value,
-        category: document.getElementById("car-category").value,
+      const category = document.getElementById("car-category").value;
+      const name = document.getElementById("car-name").value.trim();
+      const dailyPrice = Number(document.getElementById("car-price").value);
+
+      if (!name || !Number.isFinite(dailyPrice) || dailyPrice <= 0) {
+        carsFeedback.style.color = "#B91C1C";
+        carsFeedback.textContent = "Please enter a valid car name and daily price.";
+        return;
+      }
+
+      const row = {
+        name,
+        brand: document.getElementById("car-brand").value.trim(),
+        model: document.getElementById("car-model").value.trim(),
+        category,
+        category_label: CATEGORY_LABELS[category] || "SUVs",
         transmission: document.getElementById("car-transmission").value,
-        fuelType: document.getElementById("car-fuel").value,
+        fuel_type: document.getElementById("car-fuel").value,
         seats: Number(document.getElementById("car-seats").value) || 5,
         luggage: Number(document.getElementById("car-luggage").value) || 2,
-        dailyPrice: Number(document.getElementById("car-price").value),
-        image: document.getElementById("car-image").value,
-        description: document.getElementById("car-desc").value,
-        available: document.getElementById("car-available").value === "true"
+        daily_price: dailyPrice,
+        image: document.getElementById("car-image").value.trim() || "assets/images/cars/suv.webp",
+        description: document.getElementById("car-desc").value.trim(),
+        available: document.getElementById("car-available").value === "true",
+        updated_at: new Date().toISOString()
       };
 
       try {
         if (id) {
-          await api(`/api/vehicles/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+          const { error } = await sb.from("vehicles").update(row).eq("id", id);
+          if (error) throw error;
           carsFeedback.style.color = "#16A36A";
-          carsFeedback.textContent = `Updated "${payload.name}" — changes are live on the website.`;
+          carsFeedback.textContent = `Updated "${name}" — changes are live on the website.`;
         } else {
-          await api("/api/vehicles", { method: "POST", body: JSON.stringify(payload) });
+          const slugBase = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+          row.slug = `${slugBase}-${Date.now().toString(36).slice(-4)}`;
+          const { error } = await sb.from("vehicles").insert(row);
+          if (error) throw error;
           carsFeedback.style.color = "#16A36A";
-          carsFeedback.textContent = `Added "${payload.name}" — now live on Our Cars.`;
+          carsFeedback.textContent = `Added "${name}" — now live on Our Cars.`;
         }
         document.getElementById("car-modal")?.classList.remove("is-open");
         await loadVehicles();
@@ -530,24 +619,31 @@
     });
 
     document.getElementById("adm-cars-grid")?.addEventListener("click", async (e) => {
+      const sb = getSb();
+      if (!sb) return;
       const editBtn = e.target.closest("[data-edit-car]");
       if (editBtn) {
         const car = allVehicles.find((v) => String(v.id) === editBtn.getAttribute("data-edit-car"));
-        openCarModal(car);
+        if (car) openCarModal(car);
         return;
       }
       const toggleBtn = e.target.closest("[data-toggle-car]");
       if (toggleBtn) {
         const car = allVehicles.find((v) => String(v.id) === toggleBtn.getAttribute("data-toggle-car"));
         if (!car) return;
-        await api(`/api/vehicles/${car.id}`, { method: "PUT", body: JSON.stringify({ available: !car.available }) });
+        const { error } = await sb
+          .from("vehicles")
+          .update({ available: !car.available, updated_at: new Date().toISOString() })
+          .eq("id", car.id);
+        if (error) return showGlobalStatus(error.message, true);
         await loadVehicles();
         return;
       }
       const delBtn = e.target.closest("[data-delete-car]");
       if (delBtn) {
         if (!confirm("Delete this car from the website?")) return;
-        await api(`/api/vehicles/${delBtn.getAttribute("data-delete-car")}`, { method: "DELETE" });
+        const { error } = await sb.from("vehicles").delete().eq("id", delBtn.getAttribute("data-delete-car"));
+        if (error) return showGlobalStatus(error.message, true);
         await loadVehicles();
       }
     });
@@ -555,50 +651,81 @@
     // Settings Forms
     document.getElementById("settings-business-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      await api("/api/settings", {
-        method: "PUT",
-        body: JSON.stringify({
-          businessName: document.getElementById("set-business-name").value,
-          contactPhone: document.getElementById("set-contact-phone").value,
-          whatsappNumber: document.getElementById("set-whatsapp").value,
-          email: document.getElementById("set-email").value,
-          address: document.getElementById("set-address").value
-        })
-      });
+      const sb = getSb();
+      if (!sb) return;
       const msg = document.getElementById("settings-save-msg");
-      msg.style.color = "#16A36A";
-      msg.textContent = "Contact details saved!";
+      const { error } = await sb
+        .from("settings")
+        .upsert({
+          key: "global",
+          business_name: document.getElementById("set-business-name").value.trim(),
+          contact_phone: document.getElementById("set-contact-phone").value.trim(),
+          whatsapp_number: document.getElementById("set-whatsapp").value.trim(),
+          email: document.getElementById("set-email").value.trim(),
+          address: document.getElementById("set-address").value.trim(),
+          updated_at: new Date().toISOString()
+        });
+      msg.style.color = error ? "#B91C1C" : "#16A36A";
+      msg.textContent = error ? error.message : "Contact details saved to Supabase!";
     });
 
     document.getElementById("settings-profile-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const sb = getSb();
+      if (!sb) return;
       const adminName = document.getElementById("set-admin-name").value.trim();
-      const adminEmail = document.getElementById("set-admin-email").value.trim();
-      await api("/api/settings", { method: "PUT", body: JSON.stringify({ adminName, adminEmail }) });
-      document.getElementById("adm-profile-name").textContent = adminName;
       const msg = document.getElementById("profile-save-msg");
-      msg.style.color = "#16A36A";
-      msg.textContent = "Owner account updated!";
+      const { error } = await sb.auth.updateUser({ data: { name: adminName } });
+      if (!error) document.getElementById("adm-profile-name").textContent = adminName;
+      msg.style.color = error ? "#B91C1C" : "#16A36A";
+      msg.textContent = error ? error.message : "Owner account updated!";
     });
 
     document.getElementById("settings-password-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const sb = getSb();
+      if (!sb) return;
       const msg = document.getElementById("password-save-msg");
-      try {
-        await api("/api/settings/password", {
-          method: "PUT",
-          body: JSON.stringify({
-            currentPassword: document.getElementById("set-curr-pw").value,
-            newPassword: document.getElementById("set-new-pw").value
-          })
-        });
-        msg.style.color = "#16A36A";
-        msg.textContent = "Password updated!";
-        e.target.reset();
-      } catch (err) {
-        msg.style.color = "#B91C1C";
-        msg.textContent = err.message;
-      }
+      const newPassword = document.getElementById("set-new-pw").value;
+      const { error } = await sb.auth.updateUser({ password: newPassword });
+      msg.style.color = error ? "#B91C1C" : "#16A36A";
+      msg.textContent = error ? error.message : "Password updated!";
+      if (!error) e.target.reset();
     });
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    // 1. Always bind all UI buttons and navigation first
+    bindUIEvents();
+
+    const sb = getSb();
+    if (!sb) {
+      showGlobalStatus("Supabase client failed to load. Please refresh.", true);
+      return;
+    }
+
+    // 2. Verify authenticated Supabase owner session
+    try {
+      const { data } = await sb.auth.getSession();
+      if (!data?.session?.user) {
+        window.location.href = "/admin/login.html";
+        return;
+      }
+      currentAdmin = data.session.user;
+      const ownerName = currentAdmin.user_metadata?.name || "Owner";
+      document.getElementById("adm-profile-name").textContent = ownerName;
+      document.getElementById("adm-profile-email").textContent = currentAdmin.email || "";
+      document.getElementById("adm-profile-btn").textContent = ownerName.charAt(0).toUpperCase();
+    } catch (err) {
+      showGlobalStatus(err.message, true);
+      return;
+    }
+
+    // 3. Load live Supabase data
+    try {
+      await Promise.all([loadVehicles(), loadEnquiries(), loadSettings()]);
+    } catch (err) {
+      showGlobalStatus(err.message, true);
+    }
   });
 })();

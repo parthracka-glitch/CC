@@ -172,23 +172,37 @@
 
   async function syncPublicSettingsFromBackend() {
     try {
-      const res = await fetch("/api/settings");
-      if (!res.ok) return;
-      const data = await res.json();
-      const s = data.settings;
-      if (!s || !window.SITE_CONFIG) return;
+      const sbApi = window.CarCastleSupabase;
+      if (!sbApi) return;
 
-      if (s.businessName) window.SITE_CONFIG.brand.name = s.businessName;
-      if (s.businessLogo) window.SITE_CONFIG.brand.logoImage = s.businessLogo;
-      if (s.contactPhone) window.SITE_CONFIG.contact.phone = s.contactPhone;
-      if (s.whatsappNumber) {
-        window.SITE_CONFIG.contact.whatsappNumber = s.whatsappNumber;
-        const digits = s.whatsappNumber.replace(/\D/g, "");
-        if (digits) window.SITE_CONFIG.contact.whatsappDigits = digits;
+      const s = await sbApi.fetchPublicSettings();
+      if (s && window.SITE_CONFIG) {
+        if (s.business_name) window.SITE_CONFIG.brand.name = s.business_name;
+        if (s.contact_phone) window.SITE_CONFIG.contact.phone = s.contact_phone;
+        if (s.whatsapp_number) {
+          window.SITE_CONFIG.contact.whatsappNumber = s.whatsapp_number;
+          const digits = s.whatsapp_number.replace(/\D/g, "");
+          if (digits) window.SITE_CONFIG.contact.whatsappDigits = digits;
+        }
+        if (s.email) window.SITE_CONFIG.contact.email = s.email;
+        if (s.address) window.SITE_CONFIG.contact.address = s.address;
+        applySiteConfig();
       }
-      if (s.email) window.SITE_CONFIG.contact.email = s.email;
-      if (s.address) window.SITE_CONFIG.contact.address = s.address;
-      applySiteConfig();
+
+      // Sync homepage category starting prices from live Supabase vehicles
+      const liveVehicles = await sbApi.fetchPublicVehicles({ availableOnly: true });
+      if (Array.isArray(liveVehicles) && liveVehicles.length > 0 && window.CAR_CASTLE_DATA?.cars) {
+        window.CAR_CASTLE_DATA.cars.forEach((catCard) => {
+          const catKey = catCard.id === "premium-suvs" ? "premium" : catCard.id;
+          const matching = liveVehicles.filter((v) => v.category === catKey && v.dailyPrice > 0);
+          if (matching.length > 0) {
+            const minPrice = Math.min(...matching.map((v) => v.dailyPrice));
+            catCard.pricePerDay = minPrice;
+            catCard.priceLabel = `From ₹${minPrice.toLocaleString("en-IN")}/day`;
+          }
+        });
+        renderCarCards();
+      }
     } catch (_) {
       // Offline / static fallback
     }
@@ -610,19 +624,15 @@
 
         const car = (window.CAR_CASTLE_DATA?.cars || []).find((c) => c.id === carId);
         try {
-          await fetch("/api/enquiries", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              customerName: name,
-              phone,
-              email,
-              preferredCar: car?.category || carId,
-              pickupDate,
-              dropoffDate,
-              pickupLocation: location,
-              message
-            })
+          await window.CarCastleSupabase?.submitPublicEnquiry({
+            customerName: name,
+            phone,
+            email,
+            preferredCar: car?.category || carId,
+            pickupDate,
+            dropoffDate,
+            pickupLocation: location,
+            message
           });
         } catch (_) {
           // Proceed with WhatsApp even if offline
