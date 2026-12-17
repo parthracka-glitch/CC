@@ -390,9 +390,23 @@
     document.getElementById("redirect-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const sb = getSb();
-      const source_path = document.getElementById("redir-source").value.trim();
+      let source_path = document.getElementById("redir-source").value.trim();
       const destination_url = document.getElementById("redir-dest").value.trim();
       const status_code = Number(document.getElementById("redir-code").value) || 301;
+      if (!source_path.startsWith("/")) source_path = `/${source_path}`;
+      if (source_path.length > 1 && source_path.endsWith("/")) source_path = source_path.slice(0, -1);
+
+      const validDest =
+        (destination_url.startsWith("/") && !destination_url.startsWith("//")) ||
+        /^https:\/\/(www\.)?thecarcastle\.com(\/|$)/i.test(destination_url);
+      if (!validDest) {
+        alert("Destination must be a relative path (/...) or a https://thecarcastle.com URL.");
+        return;
+      }
+      if (destination_url === source_path || destination_url === `https://thecarcastle.com${source_path}`) {
+        alert("Redirect loop detected: source and destination cannot match.");
+        return;
+      }
       await sb.from("seo_redirects").insert({ source_path, destination_url, status_code, active: true });
       await logAudit("create_redirect", "seo_redirects", source_path);
       e.target.reset();

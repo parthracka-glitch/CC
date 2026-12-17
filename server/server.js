@@ -100,16 +100,60 @@ function escHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
-async function fetchSupabaseBlogPosts(slug = null) {
-  const filter = slug
-    ? `slug=eq.${encodeURIComponent(slug)}&published=eq.true`
-    : "published=eq.true&order=published_at.desc";
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?${filter}&select=*`, {
+async function fetchSupabaseTable(table, query = "") {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
     headers: { apikey: SUPABASE_KEY }
   });
   if (!res.ok) return [];
   return res.json();
 }
+
+async function fetchSupabaseBlogPosts(slug = null) {
+  const filter = slug
+    ? `slug=eq.${encodeURIComponent(slug)}&published=eq.true`
+    : "published=eq.true&order=published_at.desc";
+  return fetchSupabaseTable("blog_posts", `${filter}&select=*`);
+}
+
+function normalizeRoutePath(p) {
+  let clean = String(p || "/").trim();
+  if (!clean.startsWith("/")) clean = `/${clean}`;
+  if (clean.length > 1 && clean.endsWith("/")) clean = clean.slice(0, -1);
+  return clean;
+}
+
+const CORE_PROTECTED_PATHS = new Set([
+  "/", "/index.html", "/our-cars.html", "/blog", "/blog.html",
+  "/sitemap.xml", "/blog-sitemap.xml", "/robots.txt", "/healthz"
+]);
+
+// Dynamic 301 / 302 SEO Redirect Manager Middleware
+app.use(async (req, res, next) => {
+  if (req.method !== "GET" || req.path.startsWith("/api/") || req.path.startsWith("/admin")) {
+    return next();
+  }
+  const reqNorm = normalizeRoutePath(req.path);
+  if (CORE_PROTECTED_PATHS.has(reqNorm)) return next();
+
+  try {
+    const redirs = await fetchSupabaseTable("seo_redirects", "active=eq.true&select=source_path,destination_url,status_code");
+    const match = (redirs || []).find((r) => normalizeRoutePath(r.source_path) === reqNorm);
+    if (!match) return next();
+
+    const dest = String(match.destination_url || "").trim();
+    const isSafeRel = dest.startsWith("/") && !dest.startsWith("//");
+    const isSafeProd = /^https:\/\/(www\.)?thecarcastle\.com(\/|$)/i.test(dest);
+    if (!isSafeRel && !isSafeProd) return next();
+
+    const destPath = isSafeRel ? normalizeRoutePath(dest.split("?")[0]) : normalizeRoutePath(new URL(dest).pathname);
+    if (destPath === reqNorm) return next(); // Prevent loop
+
+    const code = match.status_code === 302 ? 302 : 301;
+    return res.redirect(code, dest);
+  } catch {
+    return next();
+  }
+});
 
 // Dynamic Blog XML Sitemap & Main Sitemap
 app.get("/blog-sitemap.xml", async (_req, res) => {
@@ -132,28 +176,93 @@ app.get("/blog-sitemap.xml", async (_req, res) => {
 
 app.get("/sitemap.xml", async (_req, res) => {
   try {
-    const posts = await fetchSupabaseBlogPosts();
-    const staticUrls = [
-      `  <url>\n    <loc>${PROD_ORIGIN}/</loc>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>`,
-      `  <url>\n    <loc>${PROD_ORIGIN}/our-cars.html</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>`,
-      `  <url>\n    <loc>${PROD_ORIGIN}/blog</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.85</priority>\n  </url>`
-    ];
-    const postUrls = (posts || []).map((p) => {
-      const lastmod = (p.updated_at || p.published_at || p.created_at || "").slice(0, 10);
-      return `  <url>\n    <loc>${PROD_ORIGIN}/blog/${encodeURIComponent(p.slug)}</loc>${
-        lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""
-      }\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>`;
+    const [posts, landingPages, seoPages] = await Promise.all([
+      fetchSupabaseBlogPosts(),
+      fetchSupabaseTable("landing_pages", "published=eq.true&select=slug,updated_at"),
+      fetchSupabaseTable("seo_metadata", "include_in_sitemap=eq.true&select=target_url,robots_directive,updated_at")
+    ]);
+
+    const seen = new Set();
+    const entries = [];
+    const addEntry = (loc, changefreq, priority, lastmod = "") => {
+      if (seen.has(loc)) return;
+      if (/\/(admin|login)/i.test(loc)) return;
+      seen.add(loc);
+      entries.push(
+        `  <url>\n    <loc>${escHtml(loc)}</loc>${
+          lastmod ? `\n    <lastmod>${escHtml(lastmod)}</lastmod>` : ""
+        }\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`
+      );
+    };
+
+    // Core public pages (excluding any marked noindex in seo_metadata)
+    const noindexUrls = new Set(
+      (seoPages || [])
+        .filter((s) => String(s.robots_directive || "").toLowerCase().includes("noindex"))
+        .map((s) => s.target_url)
+    );
+
+    if (!noindexUrls.has("/")) addEntry(`${PROD_ORIGIN}/`, "weekly", "1.0");
+    if (!noindexUrls.has("/our-cars.html")) addEntry(`${PROD_ORIGIN}/our-cars.html`, "weekly", "0.9");
+    if (!noindexUrls.has("/blog")) addEntry(`${PROD_ORIGIN}/blog`, "daily", "0.85");
+
+    (seoPages || []).forEach((s) => {
+      if (String(s.robots_directive || "").toLowerCase().includes("noindex")) return;
+      const p = String(s.target_url || "");
+      if (!p.startsWith("/")) return;
+      addEntry(`${PROD_ORIGIN}${p}`, "weekly", "0.8", (s.updated_at || "").slice(0, 10));
     });
+
+    (posts || []).forEach((p) => {
+      const lastmod = (p.updated_at || p.published_at || p.created_at || "").slice(0, 10);
+      addEntry(`${PROD_ORIGIN}/blog/${encodeURIComponent(p.slug)}`, "monthly", "0.8", lastmod);
+    });
+
+    (landingPages || []).forEach((lp) => {
+      const lastmod = (lp.updated_at || "").slice(0, 10);
+      addEntry(`${PROD_ORIGIN}/lp/${encodeURIComponent(lp.slug)}`, "weekly", "0.75", lastmod);
+    });
+
     res.setHeader("Content-Type", "application/xml; charset=utf-8");
-    res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...staticUrls, ...postUrls].join("\n")}\n</urlset>`);
+    res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</urlset>`);
   } catch {
     res.sendFile(path.join(ROOT_DIR, "sitemap.xml"));
   }
 });
 
+async function sendWithSeoOverrides(res, fileName, targetUrl) {
+  try {
+    let html = fs.readFileSync(path.join(ROOT_DIR, fileName), "utf8");
+    const rows = await fetchSupabaseTable("seo_metadata", `target_url=eq.${encodeURIComponent(targetUrl)}&select=*`);
+    const seo = rows?.[0];
+    if (seo) {
+      if (seo.meta_title) {
+        const t = escHtml(seo.meta_title);
+        html = html
+          .replace(/<title>[\s\S]*?<\/title>/, `<title>${t}</title>`)
+          .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${escHtml(seo.og_title || seo.meta_title)}" />`);
+      }
+      if (seo.meta_description) {
+        const d = escHtml(seo.meta_description);
+        html = html
+          .replace(/<meta[\s\S]*?name="description"[\s\S]*?content="[^"]*"[\s\S]*?\/>/, `<meta name="description" content="${d}" />`)
+          .replace(/<meta[\s\S]*?property="og:description"[\s\S]*?content="[^"]*"[\s\S]*?\/>/, `<meta property="og:description" content="${escHtml(seo.og_description || seo.meta_description)}" />`);
+      }
+      if (seo.canonical_url && /^https:\/\/(www\.)?thecarcastle\.com/i.test(seo.canonical_url)) {
+        html = html.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${escHtml(seo.canonical_url)}" />`);
+      }
+    }
+    return res.send(html);
+  } catch {
+    return res.sendFile(path.join(ROOT_DIR, fileName));
+  }
+}
+
 // Clean public blog & landing routes (/blog, /blog/:slug, /lp/:slug)
+app.get(["/", "/index.html"], (_req, res) => sendWithSeoOverrides(res, "index.html", "/"));
+app.get("/our-cars.html", (_req, res) => sendWithSeoOverrides(res, "our-cars.html", "/our-cars.html"));
 app.get("/lp/:slug", (_req, res) => res.sendFile(path.join(ROOT_DIR, "landing.html")));
-app.get("/blog", (_req, res) => res.sendFile(path.join(ROOT_DIR, "blog.html")));
+app.get("/blog", (_req, res) => sendWithSeoOverrides(res, "blog.html", "/blog"));
 app.get("/blog/:slug", async (req, res) => {
   try {
     const posts = await fetchSupabaseBlogPosts(req.params.slug);
