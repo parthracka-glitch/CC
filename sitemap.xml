@@ -11,8 +11,23 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://thecarcastle.com/blog.html</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://thecarcastle.com/blog</loc>
+    <changefreq>daily</changefreq>
     <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://thecarcastle.com/blog/best-scenic-self-drive-routes-north-goa</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thecarcastle.com/blog/documents-tips-renting-self-drive-car-goa</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thecarcastle.com/blog/south-goa-peaceful-beach-drive-colva-palolem-agonda</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

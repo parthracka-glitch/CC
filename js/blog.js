@@ -115,44 +115,72 @@
     `;
   }
 
+  const PROD_ORIGIN = "https://thecarcastle.com";
+
+  function getSafeCanonicalUrl(post) {
+    const fallback = `${PROD_ORIGIN}/blog/${encodeURIComponent(post.slug)}`;
+    const raw = String(post.canonical_url || "").trim();
+    if (!raw) return fallback;
+    try {
+      const parsed = new URL(raw);
+      if (parsed.hostname === "thecarcastle.com" || parsed.hostname === "www.thecarcastle.com") {
+        return raw;
+      }
+    } catch (_) {}
+    return fallback;
+  }
+
+  function setMetaTag(attrName, attrVal, content) {
+    let el = document.querySelector(`meta[${attrName}="${attrVal}"]`);
+    if (!el) {
+      el = document.createElement("meta");
+      el.setAttribute(attrName, attrVal);
+      document.head.appendChild(el);
+    }
+    el.setAttribute("content", content);
+  }
+
+  function setRelLink(rel, href) {
+    let el = document.querySelector(`link[rel="${rel}"]`);
+    if (!href) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement("link");
+      el.rel = rel;
+      document.head.appendChild(el);
+    }
+    el.href = href;
+  }
+
   function injectSeoMetadata(post) {
     const title = post.meta_title || `${post.title} | The Car Castle Goa`;
     const desc = post.meta_description || post.excerpt || "Self-drive car rental travel guide for Goa.";
-    const canonicalUrl = post.canonical_url || `https://thecarcastle.com/blog/${encodeURIComponent(post.slug)}`;
+    const canonicalUrl = getSafeCanonicalUrl(post);
     const imageUrl = resolveImageUrl(post.cover_image);
     const fullImage = /^https?:\/\//i.test(imageUrl)
       ? imageUrl
-      : `https://thecarcastle.com${imageUrl}`;
+      : `${PROD_ORIGIN}${imageUrl}`;
 
     document.title = title;
 
-    const setMeta = (selector, attr, val) => {
-      let el = document.querySelector(selector);
-      if (!el) {
-        el = document.createElement("meta");
-        if (selector.includes("property=")) {
-          el.setAttribute("property", selector.match(/property="([^"]+)"/)[1]);
-        } else {
-          el.setAttribute("name", selector.match(/name="([^"]+)"/)[1]);
-        }
-        document.head.appendChild(el);
-      }
-      el.setAttribute(attr, val);
-    };
+    setMetaTag("name", "description", desc);
+    setMetaTag("property", "og:type", "article");
+    setMetaTag("property", "og:title", title);
+    setMetaTag("property", "og:description", desc);
+    setMetaTag("property", "og:url", canonicalUrl);
+    setMetaTag("property", "og:image", fullImage);
+    if (post.published_at) setMetaTag("property", "article:published_time", post.published_at);
+    if (post.updated_at) setMetaTag("property", "article:modified_time", post.updated_at);
+    if (post.category) setMetaTag("property", "article:section", post.category);
 
-    setMeta('meta[name="description"]', "content", desc);
-    setMeta('meta[property="og:title"]', "content", title);
-    setMeta('meta[property="og:description"]', "content", desc);
-    setMeta('meta[property="og:url"]', "content", canonicalUrl);
-    setMeta('meta[property="og:image"]', "content", fullImage);
+    setMetaTag("name", "twitter:card", "summary_large_image");
+    setMetaTag("name", "twitter:title", title);
+    setMetaTag("name", "twitter:description", desc);
+    setMetaTag("name", "twitter:image", fullImage);
 
-    let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.rel = "canonical";
-      document.head.appendChild(canonical);
-    }
-    canonical.href = canonicalUrl;
+    setRelLink("canonical", canonicalUrl);
 
     const existingLd = document.getElementById("blog-jsonld");
     if (existingLd) existingLd.remove();
@@ -176,8 +204,8 @@
         {
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: "https://thecarcastle.com/" },
-            { "@type": "ListItem", position: 2, name: "Blog", item: "https://thecarcastle.com/blog" },
+            { "@type": "ListItem", position: 1, name: "Home", item: `${PROD_ORIGIN}/` },
+            { "@type": "ListItem", position: 2, name: "Blog", item: `${PROD_ORIGIN}/blog` },
             { "@type": "ListItem", position: 3, name: post.title, item: canonicalUrl }
           ]
         }
@@ -254,6 +282,12 @@
       if (loadMoreWrap) {
         loadMoreWrap.hidden = visibleRows.length >= gridSource.length;
       }
+
+      // Pagination SEO links (rel="prev" / rel="next")
+      const currentPage = Math.max(1, Math.ceil(visibleRows.length / PAGE_SIZE));
+      const hasNext = visibleRows.length < gridSource.length;
+      setRelLink("prev", currentPage > 1 ? `${PROD_ORIGIN}/blog?page=${currentPage - 1}` : null);
+      setRelLink("next", hasNext ? `${PROD_ORIGIN}/blog?page=${currentPage + 1}` : null);
     };
 
     loadMoreBtn?.addEventListener("click", () => {
@@ -300,14 +334,23 @@
 
     const slug = getRequestedSlug();
     if (!slug) {
-      container.innerHTML = `<div class="blog-empty">Article not specified. <a href="blog.html" style="text-decoration:underline;">Browse all Goa guides</a>.</div>`;
+      setMetaTag("name", "robots", "noindex, nofollow");
+      document.title = "404 – Article Not Found | The Car Castle Goa";
+      container.innerHTML = `<div class="blog-empty"><h1>404 – Article Not Found</h1><p style="margin-top:0.5rem;"><a href="/blog" style="text-decoration:underline;">Browse all Goa guides</a></p></div>`;
+      return;
+    }
+
+    // Skip duplicate client render if Express SSR already hydrated this exact slug
+    if (container.getAttribute("data-ssr-slug") === slug) {
       return;
     }
 
     try {
       const post = await window.CarCastleSupabase?.fetchPostBySlug(slug);
       if (!post) {
-        container.innerHTML = `<div class="blog-empty">Article not found or unpublished. <a href="blog.html" style="text-decoration:underline;">Browse all Goa guides</a>.</div>`;
+        setMetaTag("name", "robots", "noindex, nofollow");
+        document.title = "404 – Article Not Found | The Car Castle Goa";
+        container.innerHTML = `<div class="blog-empty"><h1>404 – Article Not Found</h1><p style="margin-top:0.5rem;">This article does not exist or is no longer published. <a href="/blog" style="text-decoration:underline;">Browse all Goa guides</a>.</p></div>`;
         return;
       }
 

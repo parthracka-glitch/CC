@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Allow: /blog
+Disallow: /admin/
+Disallow: /api/
 
 Sitemap: https://thecarcastle.com/sitemap.xml
+Sitemap: https://thecarcastle.com/blog-sitemap.xml
