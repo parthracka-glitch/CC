@@ -155,11 +155,28 @@ app.use(async (req, res, next) => {
   }
 });
 
+function toCanonicalProdUrl(urlOrPath) {
+  const raw = String(urlOrPath || "").trim();
+  if (/^https:\/\/(www\.)?thecarcastle\.com(\/|$)/i.test(raw)) {
+    return `${PROD_ORIGIN}${normalizeRoutePath(new URL(raw).pathname)}`;
+  }
+  return `${PROD_ORIGIN}${normalizeRoutePath(raw)}`;
+}
+
 // Dynamic Blog XML Sitemap & Main Sitemap
 app.get("/blog-sitemap.xml", async (_req, res) => {
   try {
-    const posts = await fetchSupabaseBlogPosts();
+    const [posts, seoPages] = await Promise.all([
+      fetchSupabaseBlogPosts(),
+      fetchSupabaseTable("seo_metadata", "select=target_url,robots_directive,include_in_sitemap")
+    ]);
+    const excluded = new Set(
+      (seoPages || [])
+        .filter((s) => s.include_in_sitemap === false || String(s.robots_directive || "").toLowerCase().includes("noindex"))
+        .map((s) => normalizeRoutePath(s.target_url))
+    );
     const urls = (posts || [])
+      .filter((p) => !excluded.has(normalizeRoutePath(`/blog/${p.slug}`)))
       .map((p) => {
         const lastmod = (p.updated_at || p.published_at || p.created_at || "").slice(0, 10);
         return `  <url>\n    <loc>${PROD_ORIGIN}/blog/${encodeURIComponent(p.slug)}</loc>${
@@ -168,6 +185,7 @@ app.get("/blog-sitemap.xml", async (_req, res) => {
       })
       .join("\n");
     res.setHeader("Content-Type", "application/xml; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
     res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
   } catch {
     res.status(500).send("Unable to generate blog sitemap.");
@@ -178,15 +196,32 @@ app.get("/sitemap.xml", async (_req, res) => {
   try {
     const [posts, landingPages, seoPages] = await Promise.all([
       fetchSupabaseBlogPosts(),
-      fetchSupabaseTable("landing_pages", "published=eq.true&select=slug,updated_at"),
-      fetchSupabaseTable("seo_metadata", "include_in_sitemap=eq.true&select=target_url,robots_directive,updated_at")
+      fetchSupabaseTable("landing_pages", "published=eq.true&select=slug,canonical_url,updated_at"),
+      fetchSupabaseTable("seo_metadata", "select=target_url,canonical_url,robots_directive,include_in_sitemap,updated_at")
     ]);
+
+    const excludedPaths = new Set(["/blog-post.html", "/landing.html", "/blog.html", "/index.html"]);
+    const seoCanonicalByPath = new Map();
+    (seoPages || []).forEach((s) => {
+      const normTarget = normalizeRoutePath(s.target_url);
+      const isNoindex = String(s.robots_directive || "").toLowerCase().includes("noindex");
+      if (isNoindex || s.include_in_sitemap === false) {
+        excludedPaths.add(normTarget);
+      } else if (s.canonical_url && /^https:\/\/(www\.)?thecarcastle\.com(\/|$)/i.test(s.canonical_url)) {
+        seoCanonicalByPath.set(normTarget, toCanonicalProdUrl(s.canonical_url));
+      }
+    });
 
     const seen = new Set();
     const entries = [];
-    const addEntry = (loc, changefreq, priority, lastmod = "") => {
-      if (seen.has(loc)) return;
-      if (/\/(admin|login)/i.test(loc)) return;
+    const addEntry = (pathOrUrl, changefreq, priority, lastmod = "") => {
+      const rawPath = String(pathOrUrl || "").startsWith("http")
+        ? normalizeRoutePath(new URL(pathOrUrl).pathname)
+        : normalizeRoutePath(pathOrUrl);
+      if (excludedPaths.has(rawPath)) return;
+      if (/^\/(admin|login)/i.test(rawPath)) return;
+      const loc = seoCanonicalByPath.get(rawPath) || toCanonicalProdUrl(pathOrUrl);
+      if (/\/(admin|login)/i.test(loc) || seen.has(loc)) return;
       seen.add(loc);
       entries.push(
         `  <url>\n    <loc>${escHtml(loc)}</loc>${
@@ -195,38 +230,37 @@ app.get("/sitemap.xml", async (_req, res) => {
       );
     };
 
-    // Core public pages (excluding any marked noindex in seo_metadata)
-    const noindexUrls = new Set(
-      (seoPages || [])
-        .filter((s) => String(s.robots_directive || "").toLowerCase().includes("noindex"))
-        .map((s) => s.target_url)
-    );
-
-    if (!noindexUrls.has("/")) addEntry(`${PROD_ORIGIN}/`, "weekly", "1.0");
-    if (!noindexUrls.has("/our-cars.html")) addEntry(`${PROD_ORIGIN}/our-cars.html`, "weekly", "0.9");
-    if (!noindexUrls.has("/blog")) addEntry(`${PROD_ORIGIN}/blog`, "daily", "0.85");
+    addEntry("/", "weekly", "1.0");
+    addEntry("/our-cars.html", "weekly", "0.9");
+    addEntry("/blog", "daily", "0.85");
 
     (seoPages || []).forEach((s) => {
+      if (s.include_in_sitemap !== true) return;
       if (String(s.robots_directive || "").toLowerCase().includes("noindex")) return;
       const p = String(s.target_url || "");
       if (!p.startsWith("/")) return;
-      addEntry(`${PROD_ORIGIN}${p}`, "weekly", "0.8", (s.updated_at || "").slice(0, 10));
+      addEntry(p, "weekly", "0.8", (s.updated_at || "").slice(0, 10));
     });
 
     (posts || []).forEach((p) => {
       const lastmod = (p.updated_at || p.published_at || p.created_at || "").slice(0, 10);
-      addEntry(`${PROD_ORIGIN}/blog/${encodeURIComponent(p.slug)}`, "monthly", "0.8", lastmod);
+      addEntry(`/blog/${encodeURIComponent(p.slug)}`, "monthly", "0.8", lastmod);
     });
 
     (landingPages || []).forEach((lp) => {
-      const lastmod = (lp.updated_at || "").slice(0, 10);
-      addEntry(`${PROD_ORIGIN}/lp/${encodeURIComponent(lp.slug)}`, "weekly", "0.75", lastmod);
+      const normLp = `/lp/${encodeURIComponent(lp.slug)}`;
+      if (excludedPaths.has(normalizeRoutePath(normLp))) return;
+      const target = lp.canonical_url && /^https:\/\/(www\.)?thecarcastle\.com(\/|$)/i.test(lp.canonical_url)
+        ? lp.canonical_url
+        : normLp;
+      addEntry(target, "weekly", "0.75", (lp.updated_at || "").slice(0, 10));
     });
 
     res.setHeader("Content-Type", "application/xml; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
     res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</urlset>`);
   } catch {
-    res.sendFile(path.join(ROOT_DIR, "sitemap.xml"));
+    res.sendFile(path.join(__dirname, "fallback-sitemap.xml"));
   }
 });
 
