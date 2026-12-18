@@ -10,7 +10,21 @@
     premium: "Premium Cars"
   };
 
+  const ROLE_VIEWS = {
+    owner: ["dashboard", "cars", "enquiries", "blog", "seo", "keywords", "landing", "analytics", "agency", "handover", "settings"],
+    marketing_agency: ["dashboard", "seo", "keywords", "landing", "analytics", "handover"],
+    seo_specialist: ["dashboard", "seo", "keywords", "handover"],
+    ad_specialist: ["dashboard", "landing", "analytics", "handover"],
+    content_manager: ["dashboard", "cars", "blog", "handover"]
+  };
+
+  let resolveAuthCtx;
+  window.CarCastleAuthContext = new Promise((resolve) => {
+    resolveAuthCtx = resolve;
+  });
+
   let currentAdmin = null;
+  let currentAllowedViews = [];
   let allVehicles = [];
   let allEnquiries = [];
   let activeEnquiryStatusFilter = "All";
@@ -60,6 +74,7 @@
   }
 
   function switchView(viewName) {
+    if (!currentAllowedViews.includes(viewName)) return;
     ["dashboard", "cars", "enquiries", "blog", "seo", "keywords", "landing", "analytics", "agency", "handover", "settings"].forEach((v) => {
       const sec = document.getElementById(`view-${v}`);
       if (sec) sec.hidden = v !== viewName;
@@ -68,6 +83,41 @@
       btn.classList.toggle("is-active", btn.getAttribute("data-view") === viewName);
     });
     document.getElementById("adm-sidebar")?.classList.remove("is-open");
+  }
+
+  function applyRoleVisibility(allowedViews) {
+    document.querySelectorAll(".adm-nav__item[data-view]").forEach((btn) => {
+      btn.hidden = !allowedViews.includes(btn.getAttribute("data-view"));
+    });
+    document.querySelectorAll("[data-jump-view]").forEach((el) => {
+      el.hidden = !allowedViews.includes(el.getAttribute("data-jump-view"));
+    });
+    document.querySelectorAll("[data-role-widget]").forEach((el) => {
+      el.hidden = !allowedViews.includes(el.getAttribute("data-role-widget"));
+    });
+    if (!allowedViews.includes("cars")) {
+      document.querySelectorAll("[data-open-add-car]").forEach((el) => {
+        el.hidden = true;
+      });
+    }
+  }
+
+  function renderAccessDenied(message) {
+    const shell = document.getElementById("adm-shell");
+    if (shell) shell.hidden = true;
+    if (document.getElementById("adm-access-denied")) return;
+    const card = document.createElement("main");
+    card.id = "adm-access-denied";
+    card.className = "login-body";
+    card.innerHTML = `
+      <div class="login-card" role="alert" style="text-align:center;">
+        <img src="/assets/images/logo.png" alt="The Car Castle" style="height:56px;width:auto;margin:0 auto 1rem;" />
+        <h1 style="font-family:var(--adm-display);font-size:1.4rem;color:#0B3154;margin-bottom:0.5rem;">Access Denied</h1>
+        <p style="color:#B91C1C;font-size:0.92rem;line-height:1.55;margin-bottom:1.25rem;">${escapeHTML(message)}</p>
+        <a href="/admin/login.html" class="adm-btn adm-btn--primary" style="display:inline-flex;justify-content:center;text-decoration:none;">Return to Login &rarr;</a>
+      </div>
+    `;
+    document.body.appendChild(card);
   }
 
   async function loadVehicles() {
@@ -591,11 +641,11 @@
         if (dd) dd.hidden = true;
         switchView(jump.getAttribute("data-jump-view"));
       }
-      if (e.target.closest("[data-open-add-car]")) {
+      if (e.target.closest("[data-open-add-car]") && currentAllowedViews.includes("cars")) {
         openCarModal(null);
       }
       const dashEdit = e.target.closest("#dash-recent-cars [data-edit-car]");
-      if (dashEdit) {
+      if (dashEdit && currentAllowedViews.includes("cars")) {
         const car = allVehicles.find((v) => String(v.id) === String(dashEdit.getAttribute("data-edit-car")));
         if (car) openCarModal(car);
       }
@@ -1045,42 +1095,85 @@
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
-    // 1. Always bind all UI buttons and navigation first
-    bindUIEvents();
-
     const sb = getSb();
     if (!sb) {
-      showGlobalStatus("Supabase client failed to load. Please refresh.", true);
+      resolveAuthCtx(null);
+      renderAccessDenied("Authentication client failed to load. Please refresh or return to login.");
       return;
     }
 
-    // 2. Verify authenticated Supabase owner session
+    // 1. Verify authenticated Supabase session & active agency_users role (fail closed)
+    let authCtx = null;
     try {
-      const { data } = await sb.auth.getSession();
-      if (!data?.session?.user) {
-        window.location.href = "/admin/login.html";
+      const { data: sessionData, error: sessionError } = await sb.auth.getSession();
+      if (sessionError || !sessionData?.session?.user) {
+        resolveAuthCtx(null);
+        window.location.replace("/admin/login.html");
         return;
       }
-      currentAdmin = data.session.user;
-      const ownerName = currentAdmin.user_metadata?.name || "Owner";
-      document.getElementById("adm-profile-name").textContent = ownerName;
-      document.getElementById("adm-profile-email").textContent = currentAdmin.email || "";
-      document.getElementById("adm-profile-btn").textContent = ownerName.charAt(0).toUpperCase();
+
+      const user = sessionData.session.user;
+      const { data: ag, error: roleError } = await sb
+        .from("agency_users")
+        .select("role, active, name")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      const allowedViews = ag && ag.active === true ? ROLE_VIEWS[ag.role] : null;
+      if (roleError || !ag || ag.active !== true || !Array.isArray(allowedViews)) {
+        resolveAuthCtx(null);
+        await sb.auth.signOut().catch(() => {});
+        renderAccessDenied(
+          ag && ag.active === false
+            ? "Your admin or agency account has been disabled. Contact the business owner."
+            : "Your account does not have an active role in The Car Castle Admin. Session signed out."
+        );
+        return;
+      }
+
+      currentAdmin = user;
+      currentAllowedViews = allowedViews;
+      const displayName = ag.name || user.user_metadata?.name || ag.role.replace(/_/g, " ");
+      authCtx = { user, role: ag.role, allowedViews, displayName, roleMap: ROLE_VIEWS };
+
+      document.getElementById("adm-profile-name").textContent = `${displayName} (${ag.role.replace(/_/g, " ")})`;
+      document.getElementById("adm-profile-email").textContent = user.email || "";
+      document.getElementById("adm-profile-btn").textContent = displayName.charAt(0).toUpperCase();
+
+      applyRoleVisibility(allowedViews);
+      const shell = document.getElementById("adm-shell");
+      if (shell) shell.hidden = false;
+
+      resolveAuthCtx(authCtx);
     } catch (err) {
-      showGlobalStatus(err.message, true);
+      resolveAuthCtx(null);
+      await sb.auth.signOut().catch(() => {});
+      renderAccessDenied(err?.message || "Unable to verify admin permissions. Session signed out.");
       return;
     }
 
-    // 3. Open /admin/blog directly if requested via route or query
-    if (window.location.pathname === "/admin/blog" || new URLSearchParams(window.location.search).get("view") === "blog") {
+    // 2. Bind UI events only after verified authorization
+    bindUIEvents();
+
+    // 3. Open /admin/blog directly only if allowed for the verified role
+    if (
+      (window.location.pathname === "/admin/blog" || new URLSearchParams(window.location.search).get("view") === "blog") &&
+      authCtx.allowedViews.includes("blog")
+    ) {
       switchView("blog");
     }
 
-    // 4. Load live Supabase data
-    try {
-      await Promise.all([loadVehicles(), loadEnquiries(), loadBlogPosts(), loadSettings()]);
-    } catch (err) {
-      showGlobalStatus(err.message, true);
+    // 4. Load only permitted live Supabase modules
+    const loaders = [];
+    if (authCtx.allowedViews.includes("cars")) loaders.push(loadVehicles());
+    if (authCtx.allowedViews.includes("enquiries")) loaders.push(loadEnquiries());
+    if (authCtx.allowedViews.includes("blog")) loaders.push(loadBlogPosts());
+    if (authCtx.allowedViews.includes("settings")) loaders.push(loadSettings());
+
+    const results = await Promise.allSettled(loaders);
+    const failed = results.find((r) => r.status === "rejected");
+    if (failed) {
+      showGlobalStatus(failed.reason?.message || "Unable to load some admin data.", true);
     }
   });
 })();

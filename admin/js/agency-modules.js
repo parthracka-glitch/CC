@@ -5,15 +5,8 @@
    ========================================================================== */
 
 (function () {
-  const ROLE_VIEWS = {
-    owner: ["dashboard", "cars", "enquiries", "blog", "seo", "keywords", "landing", "analytics", "agency", "handover", "settings"],
-    marketing_agency: ["dashboard", "seo", "keywords", "landing", "analytics", "handover"],
-    seo_specialist: ["dashboard", "seo", "keywords", "handover"],
-    ad_specialist: ["dashboard", "landing", "analytics", "handover"],
-    content_manager: ["dashboard", "cars", "blog", "handover"]
-  };
-
-  let currentRole = "owner";
+  let currentRole = null;
+  let currentAllowedViews = [];
   let currentUser = null;
   let seoRows = [];
   let redirectRows = [];
@@ -49,36 +42,21 @@
   }
 
   async function initRolePermissions() {
+    const authCtx = window.CarCastleAuthContext ? await window.CarCastleAuthContext : null;
+    if (authCtx && authCtx.user && Array.isArray(authCtx.allowedViews) && authCtx.allowedViews.length > 0) {
+      currentUser = authCtx.user;
+      currentRole = authCtx.role;
+      currentAllowedViews = authCtx.allowedViews;
+      return authCtx;
+    }
+
+    // Fail closed if auth context is absent or failed verification
     const sb = getSb();
-    if (!sb) return;
-    const { data: sessionData } = await sb.auth.getSession();
-    currentUser = sessionData?.session?.user || null;
-    if (!currentUser) return;
-
-    const { data: ag } = await sb
-      .from("agency_users")
-      .select("role, active")
-      .eq("id", currentUser.id)
-      .maybeSingle();
-
-    if (ag && ag.active === false) {
-      await sb.auth.signOut();
-      window.location.href = "/admin/login.html";
-      return;
-    }
-
-    currentRole = ag?.role || "owner";
-    const allowed = ROLE_VIEWS[currentRole] || ROLE_VIEWS.owner;
-
-    document.querySelectorAll(".adm-nav__item[data-view]").forEach((btn) => {
-      const v = btn.getAttribute("data-view");
-      btn.hidden = !allowed.includes(v);
-    });
-
-    const profileName = document.getElementById("adm-profile-name");
-    if (profileName) {
-      profileName.textContent = `${profileName.textContent} (${currentRole.replace("_", " ")})`;
-    }
+    if (sb) await sb.auth.signOut().catch(() => {});
+    currentUser = null;
+    currentRole = null;
+    currentAllowedViews = [];
+    return null;
   }
 
   // =========================================================================
@@ -529,6 +507,7 @@
 
     document.getElementById("agency-user-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (currentRole !== "owner") return;
       await getSb().from("agency_users").upsert({
         id: document.getElementById("ag-uid").value.trim(),
         email: document.getElementById("ag-email").value.trim(),
@@ -543,7 +522,7 @@
 
     document.getElementById("adm-agency-tbody")?.addEventListener("click", async (e) => {
       const btn = e.target.closest("[data-toggle-ag]");
-      if (!btn) return;
+      if (!btn || currentRole !== "owner") return;
       const isAct = btn.getAttribute("data-ag-active") === "true";
       await getSb().from("agency_users").update({ active: !isAct }).eq("id", btn.getAttribute("data-toggle-ag"));
       await loadAgencyAndAudit();
@@ -570,16 +549,22 @@
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
+    const ctx = await initRolePermissions();
+    if (!ctx) return;
+
     bindAgencyEvents();
-    await initRolePermissions();
-    await Promise.allSettled([
-      loadSeoAndRedirects(),
-      loadKeywords(),
-      loadLandingPages(),
-      loadTrackingAndAnalytics(),
-      loadAgencyAndAudit()
-    ]);
-    renderHandoverDocs();
+
+    const tasks = [];
+    if (currentAllowedViews.includes("seo")) tasks.push(loadSeoAndRedirects());
+    if (currentAllowedViews.includes("keywords")) tasks.push(loadKeywords());
+    if (currentAllowedViews.includes("landing")) tasks.push(loadLandingPages());
+    if (currentAllowedViews.includes("analytics")) tasks.push(loadTrackingAndAnalytics());
+    if (currentAllowedViews.includes("agency")) tasks.push(loadAgencyAndAudit());
+
+    await Promise.allSettled(tasks);
+    if (currentAllowedViews.includes("handover")) {
+      renderHandoverDocs();
+    }
   });
 
   window.CarCastleAudit = { log: logAudit };

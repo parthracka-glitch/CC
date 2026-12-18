@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/admin/css/admin.css?v=5" />
 </head>
 <body>
-  <div class="adm-shell">
+  <div class="adm-shell" id="adm-shell" hidden>
     <!-- ===================================================================
          SIDEBAR: Dashboard, Manage Cars, WhatsApp Enquiries, Settings, Logout
          =================================================================== -->
@@ -233,7 +233,7 @@
 
           <!-- 2-Column Split: Recently Added Cars + Recent Enquiries -->
           <div class="adm-dash-split">
-            <div class="adm-panel">
+            <div class="adm-panel" data-role-widget="cars">
               <div class="adm-panel__head">
                 <h2 class="adm-panel__title">Recently Added Cars</h2>
                 <div class="adm-panel__actions">
@@ -244,7 +244,7 @@
               <div class="adm-dash-cars-3" id="dash-recent-cars"></div>
             </div>
 
-            <div class="adm-panel">
+            <div class="adm-panel" data-role-widget="enquiries">
               <div class="adm-panel__head">
                 <h2 class="adm-panel__title">Recent Enquiries</h2>
                 <button type="button" class="adm-link-btn" data-jump-view="enquiries">View All Enquiries &rarr;</button>
@@ -889,7 +889,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase-client.js?v=2"></script>
-  <script src="/admin/js/admin.js?v=8"></script>
-  <script src="/admin/js/agency-modules.js?v=1"></script>
+  <script src="/admin/js/admin.js?v=9"></script>
+  <script src="/admin/js/agency-modules.js?v=2"></script>
 </body>
 </html>
