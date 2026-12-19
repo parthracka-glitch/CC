@@ -1,9 +1,14 @@
 -- ==========================================================================
 -- THE CAR CASTLE GOA — PHASE 8.1 SECURITY HARDENING MIGRATION (PROPOSED)
--- Purpose: Replace unrestricted authenticated policies on vehicles, blog_posts,
---          settings, and storage.objects (car-images) with least-privilege
---          role checks via public.get_my_role(), and revoke anon execution
---          of public.get_my_role().
+-- Purpose: Replace unrestricted authenticated policies on public.vehicles,
+--          public.blog_posts, and public.settings with least-privilege role
+--          checks via public.get_my_role(), and revoke anon execution of
+--          public.get_my_role().
+--
+-- Note: storage.objects (car-images) policies are intentionally excluded from
+--       this transaction because storage.objects is owned by
+--       supabase_storage_admin (not postgres). Apply those separately using
+--       PHASE_8_1_STORAGE_POLICY_INSTRUCTIONS.md in Supabase Dashboard.
 --
 -- IMPORTANT: DO NOT AUTO-EXECUTE WITHOUT OWNER REVIEW.
 -- Prerequisite check before running in production:
@@ -122,49 +127,7 @@ CREATE POLICY "Only owner can update settings"
   WITH CHECK (public.get_my_role() = 'owner'::text);
 
 -- --------------------------------------------------------------------------
--- 4. STORAGE.OBJECTS (car-images bucket)
---    Preserve public read access; restrict uploads/updates/deletes to
---    owner and content_manager only.
--- --------------------------------------------------------------------------
-DROP POLICY IF EXISTS "Authenticated can upload car images" ON storage.objects;
-DROP POLICY IF EXISTS "Authenticated can delete car images" ON storage.objects;
-
-CREATE POLICY "Content roles can upload car images"
-  ON storage.objects
-  AS PERMISSIVE
-  FOR INSERT
-  TO authenticated
-  WITH CHECK (
-    bucket_id = 'car-images'::text
-    AND public.get_my_role() = ANY (ARRAY['owner'::text, 'content_manager'::text])
-  );
-
-CREATE POLICY "Content roles can update car images"
-  ON storage.objects
-  AS PERMISSIVE
-  FOR UPDATE
-  TO authenticated
-  USING (
-    bucket_id = 'car-images'::text
-    AND public.get_my_role() = ANY (ARRAY['owner'::text, 'content_manager'::text])
-  )
-  WITH CHECK (
-    bucket_id = 'car-images'::text
-    AND public.get_my_role() = ANY (ARRAY['owner'::text, 'content_manager'::text])
-  );
-
-CREATE POLICY "Content roles can delete car images"
-  ON storage.objects
-  AS PERMISSIVE
-  FOR DELETE
-  TO authenticated
-  USING (
-    bucket_id = 'car-images'::text
-    AND public.get_my_role() = ANY (ARRAY['owner'::text, 'content_manager'::text])
-  );
-
--- --------------------------------------------------------------------------
--- 5. PUBLIC.GET_MY_ROLE() EXECUTION PRIVILEGES
+-- 4. PUBLIC.GET_MY_ROLE() EXECUTION PRIVILEGES
 --    All policies calling public.get_my_role() are scoped TO authenticated,
 --    so revoking PUBLIC/anon execute removes unnecessary anon RPC exposure
 --    while keeping RLS evaluation working for authenticated admin/agency sessions.
